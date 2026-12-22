@@ -267,10 +267,10 @@ function nextPlacement(){
   const freeLimit=3;
   if(PL.asked>=freeLimit&&!isPaid()){
     return openSheet(`<div class="arena"><h2>عاش يا بطل! 🎯</h2><p>خلصت عينة اختبار تحديد المستوى المجانية.</p>
-    <p>الاختبار الكامل 12 سؤال بأنواع مختلفة وتقرير مستواك A1–C1 ونقط قوتك وضعفك وتبدأ منين، كل ده في الخطة.</p>
+    <p>الاختبار الكامل 30 سؤال بأنواع مختلفة وتقرير مستواك A1–C1 ونقط قوتك وضعفك وتبدأ منين، كل ده في الخطة.</p>
     <button class="btn gold big" onclick="openPaywall()">افتح الاختبار الكامل بـ100 جنيه/شهر</button></div>`);
   }
-  if(PL.asked>=12)return finishPlacement();
+  if(PL.asked>=30)return finishPlacement();
   const pool=D.placement.map((q,i)=>({...q,_i:i})).filter(q=>!PL.used.has(q._i));
   const usedTypes=new Set(PL.answers.map(a=>a.type));
   pool.sort((a,b)=>(Math.abs(LEVELS.indexOf(a.level)-PL.level)+(usedTypes.has(a.type)?2:0)+Math.random()*.5)
