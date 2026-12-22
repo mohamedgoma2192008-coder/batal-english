@@ -358,7 +358,7 @@ function openAuth(mode='login'){
       if(mode==='signup')j=await api('signup',{...payload,name:f.get('name'),phone:f.get('phone'),guestProgress:P});
       else j=await api('login',payload);
       token=j.token;user=j.user;
-      if(j.progress)P=Object.assign(freshProgress(),j.progress);
+      if(j.progress)P=Object.assign(freshProgress(),j.progress);if(user&&user.premiumUntil)P.paidUntil=Math.max(P.paidUntil||0,user.premiumUntil);
       localStorage.setItem('batal_token',token);localStorage.setItem('batal_user',JSON.stringify(user));
       touchStreak();save();renderAll();closeSheet();toast('أهلًا يا '+user.name.split(' ')[0]+' 👋 تقدمك محفوظ');
     }catch(err){toast(err.message)}
@@ -411,7 +411,7 @@ function openPaywall(msg=''){
   if(rf)rf.onsubmit=async e=>{
     e.preventDefault();const f=new FormData(e.target);
     try{const j=await api('redeemCode',{code:f.get('code')});
-      P.paidUntil=j.paidUntil;save();renderAll();confetti();closeSheet();toast('مبروك يا بطل! الخطة اتفتحت 30 يوم 👑')}
+      P.paidUntil=j.premiumUntil||j.paidUntil||0;if(j.user){user=j.user;localStorage.setItem('batal_user',JSON.stringify(user))}save();renderAll();confetti();closeSheet();toast('مبروك يا بطل! الخطة اتفتحت 30 يوم 👑')}
     catch(err){toast(err.message)}
   };
 }
@@ -463,4 +463,4 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 function renderAll(){renderStats();renderMaps();renderReview();renderExams();renderProfile()}
 $('#reviewSearch').addEventListener('input',renderReview);
 touchStreak();renderAll();loadBoards();
-if(token)api('me').then(j=>{if(j.user){user=j.user;localStorage.setItem('batal_user',JSON.stringify(user));if(j.progress)P=Object.assign(freshProgress(),j.progress);renderAll()}}).catch(()=>{});
+if(token)api('me').then(j=>{if(j.user){user=j.user;localStorage.setItem('batal_user',JSON.stringify(user));if(j.progress)P=Object.assign(freshProgress(),j.progress);if(user.premiumUntil)P.paidUntil=Math.max(P.paidUntil||0,user.premiumUntil);save();renderAll()}}).catch(()=>{});
