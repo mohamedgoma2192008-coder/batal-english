@@ -48,3 +48,13 @@ footer{text-align:center;padding:28px;color:#cfc6ff}
 label{display:block;margin-top:10px;font-weight:700}
 @media(max-width:640px){.top-actions{display:flex;gap:6px;flex-wrap:wrap}.btn{padding:10px 13px}.hero{padding:22px 4px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.menu-btn{font-size:1.4rem;line-height:1;padding:10px 14px}
+.drawer-wrap{position:fixed;inset:0;z-index:150}
+.drawer-backdrop{position:absolute;inset:0;background:#000a}
+.drawer{position:absolute;top:0;right:0;height:100dvh;width:min(320px,86vw);background:#241254;border-left:1px solid #ffffff2a;padding:18px;overflow:auto;display:flex;flex-direction:column;gap:6px;animation:drawerIn .25s}
+@keyframes drawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.drawer a{color:#fff;text-decoration:none;font-weight:800;padding:13px 12px;border-radius:12px;background:#ffffff10}
+.drawer a:hover,.drawer a:focus{background:#7c3aed}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:1.1rem}
+.placement-card{border:2px solid #ffb400;background:#ffb4001f;text-align:center}
+section{scroll-margin-top:90px}

@@ -15,6 +15,7 @@
 </head>
 <body>
 <header class="topbar">
+  <button class="btn ghost menu-btn" id="menuBtn" aria-label="افتح القايمة" aria-expanded="false">☰</button>
   <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>بطل الإنجليزي</b><small>English Champion</small></div></div>
   <div class="stats" id="stats"></div>
   <div class="top-actions">
@@ -24,8 +25,28 @@
   </div>
 </header>
 
+<div id="drawerWrap" class="drawer-wrap hidden">
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <nav class="drawer" id="drawer" aria-label="قايمة أقسام اللعبة">
+    <div class="drawer-head"><b>🏆 بطل الإنجليزي</b><button class="btn ghost" id="drawerClose" aria-label="اقفل القايمة">✕</button></div>
+    <a href="#home">🏠 الرئيسية</a>
+    <a href="#sections">🎓 منهج تالتة ثانوي</a>
+    <a href="#sections">🌍 إنجليزي عام</a>
+    <a href="#placement">🎯 اختبار تحديد المستوى</a>
+    <a href="#challenges">👑 التحديات (منهج / عام / ميكس)</a>
+    <a href="#challenges">🏅 لوحة الشرف</a>
+    <a href="#review">📚 شرح ومراجعة المنهج</a>
+    <a href="#exams">📝 امتحانات سابقة</a>
+    <a href="#minigames">🎮 الألعاب المصغرة</a>
+    <a href="#plans">⭐ الاشتراك والخطط</a>
+    <a href="#me">👤 حسابي وتقدمي</a>
+    <a href="#installCard">📲 نزّل التطبيق</a>
+    <p class="mini">كل قسم فيه أسئلة كتير يا بطل، اختار وابدأ 💪</p>
+  </nav>
+</div>
+
 <main>
-<section class="hero">
+<section class="hero" id="home">
   <p class="tagline" dir="ltr">Learn English. Beat your friends. Become the champion.</p>
   <h1>اتعلم إنجليزي كلعبة..<br>واغلب صحابك! 🏆</h1>
   <p class="sub">معارك وحوش، كومبو، تحديات صحاب، وشرح لكل إجابة. يلا بينا يا بطل، متخافش هنبدأ معاك من مستواك.</p>
@@ -66,6 +87,16 @@
       <p class="mini">عينة 3 أسئلة مجانًا، والاختبار الكامل في الخطة.</p>
     </article>
   </div>
+</section>
+
+<section id="placement">
+  <article class="card placement-card">
+    <h2>🎯 اختبار تحديد المستوى</h2>
+    <p class="en" dir="ltr">Find your level. Start from the right place.</p>
+    <p>اختبار شبه دولينجو بأنواع أسئلة مختلفة: مطابقة، بناء جملة، كتابة، اسمع واكتب، قراءة، ترجمة، صورة وكلمة، وصح/غلط. بيصعب ويخف حسب إجاباتك.</p>
+    <p><b>عينة 3 أسئلة مجانًا</b>، والاختبار الكامل 12 سؤال + تقرير مستواك من A1 لحد C1 في الخطة.</p>
+    <button class="btn gold big" onclick="startPlacement()">🎯 ابدأ اختبار تحديد المستوى</button>
+  </article>
 </section>
 
 <section id="challenges">

@@ -10,6 +10,34 @@ const today=()=>new Date().toISOString().slice(0,10);
 const isPaid=()=>P.paidUntil>Date.now();
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),3400)}
 function scrollToId(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+/* ---------- Hamburger menu ---------- */
+function openDrawer(){$('#drawerWrap').classList.remove('hidden');$('#menuBtn').setAttribute('aria-expanded','true')}
+function closeDrawer(){$('#drawerWrap').classList.add('hidden');$('#menuBtn').setAttribute('aria-expanded','false')}
+$('#menuBtn').onclick=openDrawer;$('#drawerClose').onclick=closeDrawer;$('#drawerBackdrop').onclick=closeDrawer;
+document.querySelectorAll('#drawer a').forEach(a=>a.addEventListener('click',closeDrawer));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+/* ---------- Question bank sampling (no repeats in a session) ---------- */
+const seenQ=new Set();
+const qKey=q=>q.q||q.prompt||q.statement||q.word||JSON.stringify(q);
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function sampleQuestions(pool,n){
+  let fresh=pool.filter(q=>!seenQ.has(qKey(q)));
+  if(fresh.length<n){pool.forEach(q=>seenQ.delete(qKey(q)));fresh=[...pool]}
+  const tiers=['سهل','متوسط','صعب','مستوى الامتحان'];
+  const want=[Math.ceil(n*.3),Math.ceil(n*.3),Math.floor(n*.2),0];want[3]=n-want[0]-want[1]-want[2];
+  const picked=[];
+  tiers.forEach((t,i)=>{picked.push(...shuffle(fresh.filter(q=>q.tier===t)).slice(0,want[i]))});
+  if(picked.length<n)picked.push(...shuffle(fresh.filter(q=>!picked.includes(q))).slice(0,n-picked.length));
+  picked.forEach(q=>seenQ.add(qKey(q)));
+  return picked.sort((a,b)=>tiers.indexOf(a.tier)-tiers.indexOf(b.tier));
+}
+function battlePool(sec,b){
+  if(sec==='curriculum'&&D.unitBanks&&b.bankUnits)return b.bankUnits.flatMap(u=>D.unitBanks[u]||[]);
+  if(sec==='general'&&D.generalBank)return b.theme?D.generalBank.filter(q=>q.theme===b.theme||q.theme==='Grammar'):D.generalBank;
+  return b.questions||[];
+}
+function curriculumPool(){return D.unitBanks?Object.values(D.unitBanks).flat():D.curriculumBattles.flatMap(b=>b.questions)}
+function generalPool(){return D.generalBank&&D.generalBank.length?D.generalBank:D.generalBattles.flatMap(b=>b.questions)}
 async function api(action,data={}){
   const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...data})});
   const j=await r.json().catch(()=>({}));
@@ -54,12 +82,18 @@ function renderReview(){
       <button class="btn primary" onclick="quickCheck(${i})">سؤال سريع</button><div id="quick-${i}"></div>`}
     </article>`}).join('')||'<p>مفيش نتائج، جرب كلمة تانية.</p>';
 }
+let quickState={};
 function quickCheck(i){
   const c=D.reviewCards[i],el=document.getElementById('quick-'+i);
-  el.innerHTML=`<p class="q">${esc(c.quick.q)}</p><div class="opts">${c.quick.options.map((o,j)=>`<button class="opt" onclick="answerQuick(${i},${j},this)">${esc(o)}</button>`).join('')}</div>`;
+  const bank=(D.unitBanks&&c.bankUnit&&D.unitBanks[c.bankUnit])||null;
+  const q=bank?sampleQuestions(bank,1)[0]:c.quick;
+  quickState[i]={q:{q:q.q,options:q.options,answer:q.answer,why:q.whyCorrect||q.why}};
+  const qq=quickState[i].q;
+  el.innerHTML=`<p class="q">${esc(qq.q)}</p><div class="opts">${qq.options.map((o,j)=>`<button class="opt" onclick="answerQuick(${i},${j},this)">${esc(o)}</button>`).join('')}</div>
+  <p><button class="btn ghost" onclick="quickCheck(${i})">سؤال تاني 🔁</button></p>`;
 }
 function answerQuick(i,j,btn){
-  const c=D.reviewCards[i];const ok=j===c.quick.answer;
+  const c=quickState[i]||D.reviewCards[i];const ok=j===c.quick.answer;
   btn.classList.add(ok?'correct':'wrong');
   btn.parentElement.insertAdjacentHTML('afterend',`<div class="explain">${ok?'عاش يا بطل! 🎉':'قريبة! متزعلش.'}<br>${esc(c.quick.why)}</div>`);
   if(ok){P.xp+=20;save()}
@@ -97,7 +131,7 @@ const TIERS=['سهل','متوسط','صعب','مستوى الامتحان'];
 function startBattle(sec,i){
   const b=(sec==='curriculum'?D.curriculumBattles:D.generalBattles)[i];
   if(!b.free&&!isPaid())return openPaywall();
-  runBattle({title:b.title,questions:b.questions,onWin:()=>{P.completed[b.id]=true;questDone('battle');badge('🏅 أول معركة')}});
+  runBattle({title:b.title,questions:sampleQuestions(battlePool(sec,b),10),onWin:()=>{P.completed[b.id]=true;questDone('battle');badge('🏅 أول معركة')}});
 }
 function startExam(i,sample){
   const e=D.pastExams[i];
@@ -108,10 +142,9 @@ function startChallenge(kind){
     if(P.challengeDay!==today()){P.challengeDay=today();P.challengeCount=0}
     if(P.challengeCount>=1)return openPaywall('خلصت تحدي النهاردة المجاني يا بطل! الخطة بتفتح تحديات بلا حد.');
   }
-  const curr=D.curriculumBattles.flatMap(b=>b.questions),gen=D.generalBattles.flatMap(b=>b.questions);
-  const pick=(arr,n)=>[...arr].sort(()=>Math.random()-.5).slice(0,n);
-  const qs=kind==='curriculum'?pick(curr,10):kind==='general'?pick(gen,10):[...pick(curr,5),...pick(gen,5)];
-  qs.sort((a,b)=>TIERS.indexOf(a.tier)-TIERS.indexOf(b.tier));
+  const curr=curriculumPool(),gen=generalPool();
+  const qs=kind==='curriculum'?sampleQuestions(curr,10):kind==='general'?sampleQuestions(gen,10)
+    :[...sampleQuestions(curr,5),...sampleQuestions(gen,5)].sort((a,b)=>TIERS.indexOf(a.tier)-TIERS.indexOf(b.tier));
   runBattle({title:kind==='mixed'?'التحدي الميكس':kind==='curriculum'?'تحدي المنهج':'تحدي الإنجليزي العام',questions:qs,challenge:kind,
     onWin:score=>{questDone('challenge');if(!isPaid())P.challengeCount++;
       if(user)api('submitScore',{kind,score}).then(loadBoards).catch(()=>{});
@@ -239,7 +272,9 @@ function nextPlacement(){
   }
   if(PL.asked>=12)return finishPlacement();
   const pool=D.placement.map((q,i)=>({...q,_i:i})).filter(q=>!PL.used.has(q._i));
-  pool.sort((a,b)=>Math.abs(LEVELS.indexOf(a.level)-PL.level)-Math.abs(LEVELS.indexOf(b.level)-PL.level));
+  const usedTypes=new Set(PL.answers.map(a=>a.type));
+  pool.sort((a,b)=>(Math.abs(LEVELS.indexOf(a.level)-PL.level)+(usedTypes.has(a.type)?2:0)+Math.random()*.5)
+    -(Math.abs(LEVELS.indexOf(b.level)-PL.level)+(usedTypes.has(b.type)?2:0)+Math.random()*.5));
   const q=pool[0];if(!q)return finishPlacement();
   PL.used.add(q._i);PL.q=q;PL.built=[];
   const head=`<div class="chips"><span class="chip">🎯 تحديد المستوى</span><span class="chip">سؤال ${PL.asked+1}</span><span class="chip">${esc(q.level)}</span></div>`;
@@ -277,7 +312,7 @@ function answerPlacement(val){
   else if(typeof q.answer==='boolean')ok=val===q.answer;
   else ok=norm(val)===norm(q.answer);
   PL.asked++;if(ok){PL.correct++;PL.level=Math.min(4,PL.level+ (PL.asked%2?1:0))}else PL.level=Math.max(0,PL.level-1);
-  PL.answers.push({q:q.prompt,ok,why:q.why,level:q.level});
+  PL.answers.push({q:q.prompt,ok,why:q.why,level:q.level,type:q.type});
   nextPlacement();
 }
 function finishPlacement(){
@@ -293,7 +328,7 @@ function finishPlacement(){
 /* ---------- Mini games ---------- */
 function miniGate(){questDone('mini');save();return true}
 function startMatching(){
-  miniGate();const pairs=(D.miniGames.matching||[]).slice(0,6);
+  miniGate();const pairs=shuffle(D.miniGames.matching||[]).slice(0,6);
   const rights=[...pairs].sort(()=>Math.random()-.5);let sel=null,matched=0;
   $('#miniArea').innerHTML=`<div class="card"><h3>مطابقة كلمات</h3><div class="matchgrid">
   <div>${pairs.map((p,i)=>`<button class="opt" style="width:100%;margin:4px 0" data-l="${i}">${esc(p[0])}</button>`).join('')}</div>
@@ -308,7 +343,7 @@ function startMatching(){
   scrollToId('miniArea');
 }
 function startTrueFalse(){
-  miniGate();let i=0,score=0;const items=D.miniGames.trueFalse||[];
+  miniGate();let i=0,score=0;const items=shuffle(D.miniGames.trueFalse||[]).slice(0,10);
   const render=()=>{
     if(i>=items.length){$('#miniArea').innerHTML=`<div class="card arena"><h3>خلصت! 🎉</h3><p>نقطك ${score}</p></div>`;confetti();return}
     const it=items[i];
@@ -319,7 +354,7 @@ function startTrueFalse(){
   };render();scrollToId('miniArea');
 }
 function startFalling(){
-  miniGate();const items=D.miniGames.falling||[];let i=0,score=0;
+  miniGate();const items=shuffle(D.miniGames.falling||[]).slice(0,10);let i=0,score=0;
   const render=()=>{
     if(i>=items.length){$('#miniArea').innerHTML=`<div class="card arena"><h3>خلصت! 🎉 نقطك ${score}</h3></div>`;confetti();return}
     const it=items[i];
