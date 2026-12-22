@@ -1,0 +1,15 @@
+# بطل الإنجليزي — إعدادات Netlify
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# الفرونت بيكلم /api والفانكشن بتستقبل كل حاجة
+[[redirects]]
+  from = "/api"
+  to = "/.netlify/functions/api"
+  status = 200
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200

@@ -1,0 +1,1 @@
+{"dependencies":{"@netlify/blobs":"latest"},"description":"بطل الإنجليزي — لعبة إنجليزي تالتة ثانوي (فرونت + Netlify Function + Blobs)","engines":{"node":">=18"},"name":"batal-english","private":true,"type":"module","version":"1.0.0"}
