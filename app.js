@@ -260,16 +260,11 @@ async function loadBoards(){
 let PL=null;
 const LEVELS=['A1','A2','B1','B2','C1'];
 function startPlacement(){
+  if(!isPaid())return openPaywall();
   PL={level:2,asked:0,correct:0,used:new Set(),answers:[],built:[]};
   nextPlacement();
 }
 function nextPlacement(){
-  const freeLimit=3;
-  if(PL.asked>=freeLimit&&!isPaid()){
-    return openSheet(`<div class="arena"><h2>عاش يا بطل! 🎯</h2><p>خلصت عينة اختبار تحديد المستوى المجانية.</p>
-    <p>الاختبار الكامل 30 سؤال بأنواع مختلفة وتقرير مستواك A1–C1 ونقط قوتك وضعفك وتبدأ منين، كل ده في الخطة.</p>
-    <button class="btn gold big" onclick="openPaywall()">افتح الاختبار الكامل بـ100 جنيه/شهر</button></div>`);
-  }
   if(PL.asked>=30)return finishPlacement();
   const pool=D.placement.map((q,i)=>({...q,_i:i})).filter(q=>!PL.used.has(q._i));
   const usedTypes=new Set(PL.answers.map(a=>a.type));
