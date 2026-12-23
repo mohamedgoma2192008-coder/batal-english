@@ -30,7 +30,7 @@ const seenQ=new Set();
 const qKey=q=>q.q||q.prompt||q.statement||q.word||JSON.stringify(q);
 function qHash(q){const t=qKey(q)+'|'+(q.unit||q.theme||q.level||'')+'|'+(q.tier||q.type||'');let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)}
 function qbank(){if(!P.qbank||typeof P.qbank!=='object')P.qbank={cycle:1,seen:{}};if(!P.qbank.seen)P.qbank.seen={};if(!P.qbank.cycle)P.qbank.cycle=1;return P.qbank}
-function seenRank(q){const b=qbank(),c=b.seen[qHash(q)];return c==null?0:(c>=b.cycle?1000:1+c)}
+function seenRank(q){const b=qbank(),c=b.seen[qHash(q)];let r=c==null?0:(c>=b.cycle?1000:1+c);if(q.cycle2&&b.cycle>=2&&r<1000)r-=500;return r}
 let qbankSaveTimer;
 function persistQBank(){try{localStorage.setItem('batal_progress',JSON.stringify(P))}catch(e){}if(token){clearTimeout(qbankSaveTimer);qbankSaveTimer=setTimeout(()=>api('saveProgress',{progress:P}).catch(()=>{}),800)}}
 function markSeen(qs){if(!isPaid())return;const b=qbank();qs.forEach(q=>{b.seen[qHash(q)]=b.cycle});persistQBank()}
@@ -53,13 +53,16 @@ function sampleQuestions(pool,n){
   }
   return picked.sort((a,b)=>tiers.indexOf(a.tier)-tiers.indexOf(b.tier));
 }
+
+function inCycle2(){return isPaid()&&qbank().cycle>=2&&D.cycle2}
+function unitPool(u){const base=(D.unitBanks&&D.unitBanks[u])||[];return inCycle2()?[...(D.cycle2.unitBanks[u]||[]),...base]:base}
 function battlePool(sec,b){
-  if(sec==='curriculum'&&D.unitBanks&&b.bankUnits)return b.bankUnits.flatMap(u=>D.unitBanks[u]||[]);
-  if(sec==='general'&&D.generalBank)return b.theme?D.generalBank.filter(q=>q.theme===b.theme||q.theme==='Grammar'):D.generalBank;
+  if(sec==='curriculum'&&D.unitBanks&&b.bankUnits)return b.bankUnits.flatMap(u=>unitPool(u));
+  if(sec==='general'&&D.generalBank){const pool=inCycle2()?[...D.cycle2.generalBank,...D.generalBank]:D.generalBank;return b.theme?pool.filter(q=>q.theme===b.theme||q.theme==='Grammar'):pool}
   return b.questions||[];
 }
-function curriculumPool(){return D.unitBanks?Object.values(D.unitBanks).flat():D.curriculumBattles.flatMap(b=>b.questions)}
-function generalPool(){return D.generalBank&&D.generalBank.length?D.generalBank:D.generalBattles.flatMap(b=>b.questions)}
+function curriculumPool(){return D.unitBanks?Object.keys(D.unitBanks).flatMap(u=>unitPool(u)):D.curriculumBattles.flatMap(b=>b.questions)}
+function generalPool(){if(!D.generalBank||!D.generalBank.length)return D.generalBattles.flatMap(b=>b.questions);return inCycle2()?[...D.cycle2.generalBank,...D.generalBank]:D.generalBank}
 async function api(action,data={}){
   const r=await fetch('https://batal-english-api.batal-english.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...data})});
   const j=await r.json().catch(()=>({}));
@@ -107,7 +110,7 @@ function renderReview(){
 let quickState={};
 function quickCheck(i){
   const c=D.reviewCards[i],el=document.getElementById('quick-'+i);
-  const bank=(D.unitBanks&&c.bankUnit&&D.unitBanks[c.bankUnit])||null;
+  const bank=c.bankUnit?unitPool(c.bankUnit):null;
   const q=bank?sampleQuestions(bank,1)[0]:c.quick;
   quickState[i]={q:{q:q.q,options:q.options,answer:q.answer,why:q.whyCorrect||q.why}};
   const qq=quickState[i].q;
@@ -156,7 +159,7 @@ function startBattle(sec,i){
   runBattle({title:b.title,questions:sampleQuestions(battlePool(sec,b),10),onWin:()=>{P.completed[b.id]=true;questDone('battle');badge('🏅 أول معركة')}});
 }
 function startExam(i,sample){
-  const e=D.pastExams[i];
+  const e=(inCycle2()&&D.cycle2.pastExams[i])?D.cycle2.pastExams[i]:D.pastExams[i];
   const qs=sample?e.questions.slice(0,2):(isPaid()?shuffle(e.questions).sort((a,b)=>seenRank(a)-seenRank(b)):e.questions);if(!sample)markSeen(qs);runBattle({title:e.title+(sample?' — عينة مجانية':''),questions:qs,onWin:()=>questDone('battle')});
 }
 function startChallenge(kind){
@@ -288,7 +291,7 @@ function startPlacement(){
 }
 function nextPlacement(){
   if(PL.asked>=30)return finishPlacement();
-  const pool=D.placement.map((q,i)=>({...q,_i:i})).filter(q=>!PL.used.has(q._i));
+  const pool=(inCycle2()?[...D.cycle2.placement,...D.placement]:D.placement).map((q,i)=>({...q,_i:i})).filter(q=>!PL.used.has(q._i));
   const usedTypes=new Set(PL.answers.map(a=>a.type));
   pool.sort((a,b)=>(seenRank(a)*10+Math.abs(LEVELS.indexOf(a.level)-PL.level)+(usedTypes.has(a.type)?2:0)+Math.random()*.5)
     -(seenRank(b)*10+Math.abs(LEVELS.indexOf(b.level)-PL.level)+(usedTypes.has(b.type)?2:0)+Math.random()*.5));
