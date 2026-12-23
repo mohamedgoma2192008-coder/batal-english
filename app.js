@@ -1,12 +1,11 @@
-document.getElementById('boot')?.remove();
 'use strict';
 const D=window.GAME_DATA||{curriculumBattles:[],generalBattles:[],reviewCards:[],pastExams:[],placement:[],miniGames:{}};
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=localStorage.getItem('batal_token')||'';
-let user=JSON.parse(localStorage.getItem('batal_user')||'null');
+let user=null;try{user=JSON.parse(localStorage.getItem('batal_user')||'null')}catch(e){}
 const freshProgress=()=>({xp:0,gems:20,streak:0,freeze:1,lastDay:'',completed:{},mistakes:[],badges:[],quests:{},paidUntil:0,challengeDay:'',challengeCount:0,miniDay:'',placement:null,skills:{}});
-let P=Object.assign(freshProgress(),JSON.parse(localStorage.getItem('batal_progress')||'{}'));
+let P=freshProgress();try{P=Object.assign(freshProgress(),JSON.parse(localStorage.getItem('batal_progress')||'{}'))}catch(e){}
 const today=()=>new Date().toISOString().slice(0,10);
 const isPaid=()=>P.paidUntil>Date.now();
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),3400)}
@@ -242,18 +241,18 @@ function finishBattle(win){
 function shareChallenge(kind,score){
   const text=`أنا جبت ${score} نقطة في ${kind==='mixed'?'التحدي الميكس':kind==='curriculum'?'تحدي المنهج':'تحدي الإنجليزي العام'} في لعبة بطل الإنجليزي 🏆 تقدر تغلبني؟ العب مجانًا: ${location.href}`;
   if(navigator.share)navigator.share({title:'بطل الإنجليزي',text}).catch(()=>{});
-  else{navigator.clipboard?.writeText(text);toast('اتنسخ نص التحدي، ابعته لصاحبك 📤')}
+  else{navigator.clipboard&&navigator.clipboard.writeText(text);toast('اتنسخ نص التحدي، ابعته لصاحبك 📤')}
 }
 function inviteFriend(){
   const text=`يلا نلعب بطل الإنجليزي 🏆 اتعلم إنجليزي كلعبة واغلبني في التحدي! ابدأ مجانًا: ${location.href}`;
   if(navigator.share)navigator.share({title:'بطل الإنجليزي',text}).catch(()=>{});
-  else{navigator.clipboard?.writeText(text);toast('اتنسخت الدعوة 📤')}
+  else{navigator.clipboard&&navigator.clipboard.writeText(text);toast('اتنسخت الدعوة 📤')}
 }
 async function loadBoards(){
   for(const kind of ['curriculum','general','mixed']){
     try{const j=await api('leaderboard',{kind});
-      document.getElementById('board-'+kind).innerHTML='<b>👑 لوحة الشرف</b><br>'+(j.board?.length?j.board.map((r,i)=>`${i+1}. ${esc(r.name)} — ${r.score}`).join('<br>'):'لسه فاضية، كن أول بطل!');
-    }catch{document.getElementById('board-'+kind).innerHTML='<b>👑 لوحة الشرف</b><br>سجل دخول والعب عشان تطلع هنا.'}
+      document.getElementById('board-'+kind).innerHTML='<b>👑 لوحة الشرف</b><br>'+(j.board&&j.board.length?j.board.map((r,i)=>`${i+1}. ${esc(r.name)} — ${r.score}`).join('<br>'):'لسه فاضية، كن أول بطل!');
+    }catch(e){document.getElementById('board-'+kind).innerHTML='<b>👑 لوحة الشرف</b><br>سجل دخول والعب عشان تطلع هنا.'}
   }
 }
 
@@ -300,7 +299,7 @@ function nextPlacement(){
 function nextPlacementKeep(){PL.built=[];PL.used.delete(PL.q._i);PL.asked--;nextPlacement()}
 function pickWord(i,btn){PL.built.push(PL.q.words[i]);btn.disabled=true;btn.style.opacity=.3;$('#built').textContent=PL.built.join(' ')}
 function submitBuilt(){answerPlacement(PL.built.join(' '))}
-function speakText(){try{const u=new SpeechSynthesisUtterance(PL.q.audioText||PL.q.answer);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{toast('الصوت مش متاح على جهازك')}}
+function speakText(){try{const u=new SpeechSynthesisUtterance(PL.q.audioText||PL.q.answer);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){toast('الصوت مش متاح على جهازك')}}
 function norm(s){return String(s).trim().toLowerCase().replace(/[.!?,'"]/g,'').replace(/\s+/g,' ')}
 function answerPlacement(val){
   const q=PL.q;let ok;
@@ -400,7 +399,7 @@ function openAuth(mode='login'){
     catch(err){toast(err.message)}};
 }
 async function logout(){
-  try{await api('logout')}catch{}
+  try{await api('logout')}catch(e){}
   token='';user=null;localStorage.removeItem('batal_token');localStorage.removeItem('batal_user');
   P=freshProgress();save();renderAll();toast('سجلنا خروجك، نشوفك قريب يا بطل 👋');
 }
@@ -416,7 +415,7 @@ function openPaywall(msg=''){
   <h3>100 جنيه / شهر <small>(حوالي 3 جنيه في اليوم)</small></h3>
   <div class="explain"><b>الدفع بفودافون كاش:</b><br>1) حوّل <b>100 جنيه</b> على الرقم
   <b dir="ltr" style="font-size:1.3rem">01013863682</b>
-  <button class="btn ghost" onclick="navigator.clipboard?.writeText('01013863682');toast('اتنسخ الرقم 📋')">انسخ الرقم</button><br>
+  <button class="btn ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('01013863682');toast('اتنسخ الرقم 📋')">انسخ الرقم</button><br>
   2) ابعت تأكيد الدفع تحت باسمك ورقمك اللي حولت منه.<br>
   3) هنبعتلك كود تفعيل يفتح الخطة 30 يوم.</div>
   ${user?`<form id="payForm">
