@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=localStorage.getItem('batal_token')||'';
 let user=null;try{user=JSON.parse(localStorage.getItem('batal_user')||'null')}catch(e){}
-const freshProgress=()=>({xp:0,gems:20,streak:0,freeze:1,lastDay:'',completed:{},mistakes:[],badges:[],quests:{},paidUntil:0,challengeDay:'',challengeCount:0,miniDay:'',placement:null,skills:{}});
+const freshProgress=()=>({xp:0,gems:20,streak:0,freeze:1,lastDay:'',completed:{},mistakes:[],badges:[],quests:{},paidUntil:0,challengeDay:'',challengeCount:0,miniDay:'',placement:null,skills:{},qbank:{cycle:1,seen:{}}});
 let P=freshProgress();try{P=Object.assign(freshProgress(),JSON.parse(localStorage.getItem('batal_progress')||'{}'))}catch(e){}
 const today=()=>new Date().toISOString().slice(0,10);
 const isPaid=()=>P.paidUntil>Date.now();
@@ -17,19 +17,40 @@ function closeDrawer(){$('#drawerWrap').classList.add('hidden');$('#menuBtn').se
 $('#menuBtn').onclick=openDrawer;$('#drawerClose').onclick=closeDrawer;$('#drawerBackdrop').onclick=closeDrawer;
 document.querySelectorAll('#drawer a').forEach(a=>a.addEventListener('click',closeDrawer));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
-/* ---------- Question bank sampling (no repeats in a session) ---------- */
+/* ---------- Question bank sampling ----------
+   Free: no repeats within a session (unchanged).
+   Paid: per-subscriber fresh bank. Every question a subscriber sees is
+   remembered in their account progress (P.qbank.seen: hash -> cycle).
+   Selection prefers never-seen questions, then questions from the oldest
+   previous cycle; questions already seen in the current cycle come last,
+   so they only repeat once the bank is exhausted. Redeeming a renewal
+   code starts a new cycle, so the renewed subscriber gets a fresh bank
+   of unseen questions first. */
 const seenQ=new Set();
 const qKey=q=>q.q||q.prompt||q.statement||q.word||JSON.stringify(q);
+function qHash(q){const t=qKey(q)+'|'+(q.unit||q.theme||q.level||'')+'|'+(q.tier||q.type||'');let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)}
+function qbank(){if(!P.qbank||typeof P.qbank!=='object')P.qbank={cycle:1,seen:{}};if(!P.qbank.seen)P.qbank.seen={};if(!P.qbank.cycle)P.qbank.cycle=1;return P.qbank}
+function seenRank(q){const b=qbank(),c=b.seen[qHash(q)];return c==null?0:(c>=b.cycle?1000:1+c)}
+let qbankSaveTimer;
+function persistQBank(){try{localStorage.setItem('batal_progress',JSON.stringify(P))}catch(e){}if(token){clearTimeout(qbankSaveTimer);qbankSaveTimer=setTimeout(()=>api('saveProgress',{progress:P}).catch(()=>{}),800)}}
+function markSeen(qs){if(!isPaid())return;const b=qbank();qs.forEach(q=>{b.seen[qHash(q)]=b.cycle});persistQBank()}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function sampleQuestions(pool,n){
-  let fresh=pool.filter(q=>!seenQ.has(qKey(q)));
-  if(fresh.length<n){pool.forEach(q=>seenQ.delete(qKey(q)));fresh=[...pool]}
   const tiers=['سهل','متوسط','صعب','مستوى الامتحان'];
   const want=[Math.ceil(n*.3),Math.ceil(n*.3),Math.floor(n*.2),0];want[3]=n-want[0]-want[1]-want[2];
   const picked=[];
-  tiers.forEach((t,i)=>{picked.push(...shuffle(fresh.filter(q=>q.tier===t)).slice(0,want[i]))});
-  if(picked.length<n)picked.push(...shuffle(fresh.filter(q=>!picked.includes(q))).slice(0,n-picked.length));
-  picked.forEach(q=>seenQ.add(qKey(q)));
+  if(isPaid()){
+    const ranked=shuffle(pool).sort((a,b)=>seenRank(a)-seenRank(b));
+    tiers.forEach((t,i)=>{picked.push(...ranked.filter(q=>q.tier===t&&seenRank(q)<1000&&!picked.includes(q)).slice(0,want[i]))});
+    if(picked.length<n)picked.push(...ranked.filter(q=>!picked.includes(q)).slice(0,n-picked.length));
+    markSeen(picked);
+  }else{
+    let fresh=pool.filter(q=>!seenQ.has(qKey(q)));
+    if(fresh.length<n){pool.forEach(q=>seenQ.delete(qKey(q)));fresh=[...pool]}
+    tiers.forEach((t,i)=>{picked.push(...shuffle(fresh.filter(q=>q.tier===t)).slice(0,want[i]))});
+    if(picked.length<n)picked.push(...shuffle(fresh.filter(q=>!picked.includes(q))).slice(0,n-picked.length));
+    picked.forEach(q=>seenQ.add(qKey(q)));
+  }
   return picked.sort((a,b)=>tiers.indexOf(a.tier)-tiers.indexOf(b.tier));
 }
 function battlePool(sec,b){
@@ -136,7 +157,7 @@ function startBattle(sec,i){
 }
 function startExam(i,sample){
   const e=D.pastExams[i];
-  runBattle({title:e.title+(sample?' — عينة مجانية':''),questions:sample?e.questions.slice(0,2):e.questions,onWin:()=>questDone('battle')});
+  const qs=sample?e.questions.slice(0,2):(isPaid()?shuffle(e.questions).sort((a,b)=>seenRank(a)-seenRank(b)):e.questions);if(!sample)markSeen(qs);runBattle({title:e.title+(sample?' — عينة مجانية':''),questions:qs,onWin:()=>questDone('battle')});
 }
 function startChallenge(kind){
   if(!isPaid()){
@@ -269,8 +290,8 @@ function nextPlacement(){
   if(PL.asked>=30)return finishPlacement();
   const pool=D.placement.map((q,i)=>({...q,_i:i})).filter(q=>!PL.used.has(q._i));
   const usedTypes=new Set(PL.answers.map(a=>a.type));
-  pool.sort((a,b)=>(Math.abs(LEVELS.indexOf(a.level)-PL.level)+(usedTypes.has(a.type)?2:0)+Math.random()*.5)
-    -(Math.abs(LEVELS.indexOf(b.level)-PL.level)+(usedTypes.has(b.type)?2:0)+Math.random()*.5));
+  pool.sort((a,b)=>(seenRank(a)*10+Math.abs(LEVELS.indexOf(a.level)-PL.level)+(usedTypes.has(a.type)?2:0)+Math.random()*.5)
+    -(seenRank(b)*10+Math.abs(LEVELS.indexOf(b.level)-PL.level)+(usedTypes.has(b.type)?2:0)+Math.random()*.5));
   const q=pool[0];if(!q)return finishPlacement();
   PL.used.add(q._i);PL.q=q;PL.built=[];
   const head=`<div class="chips"><span class="chip">🎯 تحديد المستوى</span><span class="chip">سؤال ${PL.asked+1}</span><span class="chip">${esc(q.level)}</span></div>`;
@@ -307,7 +328,7 @@ function answerPlacement(val){
   if(typeof q.answer==='number')ok=val===q.answer;
   else if(typeof q.answer==='boolean')ok=val===q.answer;
   else ok=norm(val)===norm(q.answer);
-  PL.asked++;if(ok){PL.correct++;PL.level=Math.min(4,PL.level+ (PL.asked%2?1:0))}else PL.level=Math.max(0,PL.level-1);
+  markSeen([q]);PL.asked++;if(ok){PL.correct++;PL.level=Math.min(4,PL.level+ (PL.asked%2?1:0))}else PL.level=Math.max(0,PL.level-1);
   PL.answers.push({q:q.prompt,ok,why:q.why,level:q.level,type:q.type});
   nextPlacement();
 }
@@ -442,7 +463,7 @@ function openPaywall(msg=''){
   if(rf)rf.onsubmit=async e=>{
     e.preventDefault();const f=new FormData(e.target);
     try{const j=await api('redeemCode',{code:f.get('code')});
-      P.paidUntil=j.premiumUntil||j.paidUntil||0;if(j.user){user=j.user;localStorage.setItem('batal_user',JSON.stringify(user))}save();renderAll();confetti();closeSheet();toast('مبروك يا بطل! الخطة اتفتحت 30 يوم 👑')}
+      const _renew=Object.keys(qbank().seen).length>0;P.paidUntil=j.premiumUntil||j.paidUntil||0;if(_renew)qbank().cycle++;if(j.user){user=j.user;localStorage.setItem('batal_user',JSON.stringify(user))}save();renderAll();confetti();closeSheet();toast(_renew?'اتجدد اشتراكك يا بطل! وجهزنا لك بنك أسئلة جديد 👑':'مبروك يا بطل! الخطة اتفتحت 30 يوم 👑')}
     catch(err){toast(err.message)}
   };
 }
