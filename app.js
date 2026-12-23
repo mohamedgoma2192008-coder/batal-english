@@ -90,7 +90,7 @@ function levelFlames(i){return '🔥'.repeat(Math.min(4,1+Math.floor(i/2)))}
 function renderMaps(){
   const mk=(arr,sec)=>arr.map((b,i)=>{
     const locked=!b.free&&!isPaid();const done=P.completed[b.id];
-    return `<div class="level ${locked?'locked':''}"><div><b>${locked?'🔒 ':done?'✅ ':''}${esc(b.title)}</b><br><small>${esc(b.unit||'')} · ${esc(b.desc||'')}</small><br><span class="flames">${levelFlames(i)}</span> <small>${b.free?'مجاني':'في الخطة'}</small></div><button class="btn ${locked?'gold':'primary'}" onclick="startBattle('${sec}',${i})">${locked?'افتح':'العب'}</button></div>`;
+    return `<div class="level ${locked?'locked':''}"><div><b dir="ltr" style="display:inline-block;text-align:left">${locked?'🔒 ':done?'✅ ':''}${esc(b.title)}</b><br><small>${esc(b.desc||'')}</small><br><span class="flames">${levelFlames(i)}</span> <small>${b.free?'مجاني':'في الخطة'}</small></div><button class="btn ${locked?'gold':'primary'}" onclick="startBattle('${sec}',${i})">${locked?'افتح':'العب'}</button></div>`;
   }).join('');
   $('#currMap').innerHTML=mk(D.curriculumBattles,'curriculum');
   $('#genMap').innerHTML=mk(D.generalBattles,'general');
@@ -99,7 +99,7 @@ function renderReview(){
   const q=($('#reviewSearch').value||'').trim();
   $('#reviewGrid').innerHTML=D.reviewCards.filter(c=>!q||JSON.stringify(c).includes(q)).map((c,i)=>{
     const locked=!c.free&&!isPaid();
-    return `<article class="card"><h3>${locked?'🔒 ':''}${esc(c.title)}</h3>
+    return `<article class="card"><h3 dir="ltr" style="text-align:left">${locked?'🔒 ':''}${esc(c.title)}</h3>
     ${locked?`<p>شرح كامل: كلمات وقواعد وفخاخ امتحان وسؤال سريع.</p><button class="btn gold" onclick="openPaywall()">افتح في الخطة</button>`
     :`<p><b>أهم كلمات:</b></p><ul>${(c.vocab||[]).map(v=>`<li dir="ltr" style="text-align:left"><b>${esc(v[0])}</b> — ${esc(v[1])}</li>`).join('')}</ul>
       <p><b>القاعدة:</b> ${esc(c.grammar)}</p><p dir="ltr" style="text-align:left"><i>${esc(c.example)}</i></p>
@@ -124,7 +124,7 @@ function answerQuick(i,j,btn){
   if(ok){P.xp+=20;save()}
 }
 function renderExams(){
-  $('#examGrid').innerHTML=D.pastExams.map((e,i)=>`<article class="card"><h3>${esc(e.title)}</h3><p class="mini">${esc(e.label)}</p>
+  $('#examGrid').innerHTML=D.pastExams.map((e,i)=>`<article class="card"><h3 dir="ltr" style="text-align:left">${esc(e.title)}</h3><p class="mini">${esc(e.label)}</p>
   <button class="btn primary" onclick="startExam(${i},true)">عينة مجانية</button>
   <button class="btn gold" onclick="${isPaid()?`startExam(${i},false)`:'openPaywall()'}">${isPaid()?'العب المجموعة كاملة':'🔒 الكاملة في الخطة'}</button></article>`).join('');
 }
