@@ -1,3 +1,4 @@
+document.getElementById('boot')?.remove();
 'use strict';
 const D=window.GAME_DATA||{curriculumBattles:[],generalBattles:[],reviewCards:[],pastExams:[],placement:[],miniGames:{}};
 const $=s=>document.querySelector(s);
