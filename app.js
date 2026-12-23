@@ -446,7 +446,9 @@ function openPaywall(msg=''){
   };
 }
 
-/* ---------- Admin ---------- */
+/* ---------- Admin (owner only) ---------- */
+if(new URLSearchParams(location.search).get('owner')==='1')localStorage.setItem('batal_owner','1');
+if(localStorage.getItem('batal_owner')==='1')$('#adminBtn').classList.remove('hidden');
 $('#adminBtn').onclick=()=>{
   openSheet(`<h2>لوحة إدارة الاشتراكات 🔐</h2>
   <form id="adminForm"><label>مفتاح الإدارة</label>
