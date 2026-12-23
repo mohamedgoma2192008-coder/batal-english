@@ -39,7 +39,7 @@ function battlePool(sec,b){
 function curriculumPool(){return D.unitBanks?Object.values(D.unitBanks).flat():D.curriculumBattles.flatMap(b=>b.questions)}
 function generalPool(){return D.generalBank&&D.generalBank.length?D.generalBank:D.generalBattles.flatMap(b=>b.questions)}
 async function api(action,data={}){
-  const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...data})});
+  const r=await fetch(location.hostname.endsWith('netlify.app')?'/api':'https://batal-english.netlify.app/api',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...data})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error||'حصلت مشكلة، جرب تاني يا بطل');
   return j;
