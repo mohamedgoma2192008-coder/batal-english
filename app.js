@@ -490,7 +490,7 @@ async function installApp(){
   scrollToId('installCard');
 }
 $('#installBtn').onclick=installApp;$('#installBtn2').onclick=installApp;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{});
 
 /* ---------- Init ---------- */
 function renderAll(){renderStats();renderMaps();renderReview();renderExams();renderProfile()}
