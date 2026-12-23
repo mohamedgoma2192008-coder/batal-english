@@ -8,6 +8,7 @@ const freshProgress=()=>({xp:0,gems:20,streak:0,freeze:1,lastDay:'',completed:{}
 let P=freshProgress();try{P=Object.assign(freshProgress(),JSON.parse(localStorage.getItem('batal_progress')||'{}'))}catch(e){}
 const today=()=>new Date().toISOString().slice(0,10);
 const isPaid=()=>P.paidUntil>Date.now();
+function togglePass(b){const i=b.parentElement.querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'👁️':'🙈'}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),3400)}
 function scrollToId(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
 /* ---------- Hamburger menu ---------- */
@@ -39,7 +40,7 @@ function battlePool(sec,b){
 function curriculumPool(){return D.unitBanks?Object.values(D.unitBanks).flat():D.curriculumBattles.flatMap(b=>b.questions)}
 function generalPool(){return D.generalBank&&D.generalBank.length?D.generalBank:D.generalBattles.flatMap(b=>b.questions)}
 async function api(action,data={}){
-  const r=await fetch(location.hostname.endsWith('netlify.app')?'/api':'https://batal-english.netlify.app/api',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...data})});
+  const r=await fetch('https://batal-english-api.batal-english.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,...data})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(j.error||'حصلت مشكلة، جرب تاني يا بطل');
   return j;
@@ -370,7 +371,7 @@ function openAuth(mode='login'){
   ${mode==='signup'?`<label>اسمك</label><input class="input" name="name" required autocomplete="name" placeholder="اسمك">
   <label>رقم الموبايل (عشان نطابق تحويل فودافون كاش)</label><input class="input" name="phone" required autocomplete="tel" inputmode="tel" placeholder="01xxxxxxxxx">`:''}
   <label>الإيميل</label><input class="input" name="email" type="email" required autocomplete="username" placeholder="you@email.com">
-  <label>كلمة السر</label><input class="input" name="password" type="password" required minlength="6" autocomplete="${mode==='signup'?'new-password':'current-password'}" placeholder="••••••••">
+  <label>كلمة السر</label><div style="position:relative"><input class="input" name="password" type="password" required minlength="6" autocomplete="${mode==='signup'?'new-password':'current-password'}" placeholder="••••••••"><button type="button" aria-label="إظهار كلمة السر" onclick="togglePass(this)" style="position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1.2rem;cursor:pointer">👁️</button></div>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="remember" checked> افتكرني على الجهاز ده</label>
   <p><button class="btn primary big" style="width:100%">${mode==='signup'?'اعمل الحساب':'سجّل دخول'}</button></p>
   </form>
@@ -378,7 +379,7 @@ function openAuth(mode='login'){
   ${mode==='login'?`<p class="mini">نسيت كلمة السر؟ كلمنا واتساب وهنبعتلك كود استرجاع.</p>
   <form id="resetForm"><input class="input" name="email" type="email" placeholder="إيميلك" autocomplete="username">
   <input class="input" name="code" placeholder="كود الاسترجاع">
-  <input class="input" name="newPassword" type="password" placeholder="كلمة سر جديدة" autocomplete="new-password">
+  <div style="position:relative"><input class="input" name="newPassword" type="password" placeholder="كلمة سر جديدة" autocomplete="new-password"><button type="button" aria-label="إظهار كلمة السر" onclick="togglePass(this)" style="position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1.2rem;cursor:pointer">👁️</button></div>
   <button class="btn ghost">غيّر كلمة السر</button></form>`:''}`);
   $('#authForm').onsubmit=async e=>{
     e.preventDefault();const f=new FormData(e.target);
@@ -452,7 +453,7 @@ if(localStorage.getItem('batal_owner')==='1')$('#adminBtn').classList.remove('hi
 $('#adminBtn').onclick=()=>{
   openSheet(`<h2>لوحة إدارة الاشتراكات 🔐</h2>
   <form id="adminForm"><label>مفتاح الإدارة</label>
-  <input class="input" name="adminKey" type="password" required autocomplete="current-password">
+  <div style="position:relative"><input class="input" name="adminKey" type="password" required autocomplete="current-password"><button type="button" aria-label="إظهار المفتاح" onclick="togglePass(this)" style="position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1.2rem;cursor:pointer">👁️</button></div>
   <button class="btn primary big" style="width:100%">افتح اللوحة</button></form><div id="adminOut"></div>`);
   $('#adminForm').onsubmit=async e=>{
     e.preventDefault();const key=new FormData(e.target).get('adminKey');
