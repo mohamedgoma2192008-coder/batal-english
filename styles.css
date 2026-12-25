@@ -236,3 +236,7 @@ body:not(.light) .btn.primary,body:not(.light) .btn.gold{animation:none;
 #feedback{scroll-margin-bottom:24px}
 /* Lighter entrance: sections/cards fade once, no stagger delay holding content */
 section,.plan,.card{animation-duration:.45s}
+
+/* Falling answers: the fall animation must win over button glow rules */
+.falling{animation-name:fallWord!important;animation-timing-function:linear!important;animation-fill-mode:forwards!important;will-change:top}
+.falling.correct{background:#16a34a!important}.falling.wrong{background:#dc2626!important}

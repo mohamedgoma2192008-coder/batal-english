@@ -414,12 +414,12 @@ function startMatching(){
   $('#miniArea').innerHTML=`<div class="card"><h3>مطابقة كلمات</h3><div class="matchgrid">
   <div>${pairs.map((p,i)=>`<button class="opt" style="width:100%;margin:4px 0" data-l="${i}">${esc(p[0])}</button>`).join('')}</div>
   <div>${rights.map(p=>`<button class="opt" style="width:100%;margin:4px 0" data-r="${esc(p[1])}">${esc(p[1])}</button>`).join('')}</div></div><p id="matchMsg"></p></div>`;
-  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{sel=+b.dataset.l;b.classList.add('correct')});
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{sel=+b.dataset.l;document.querySelectorAll('[data-l]').forEach(x=>x.style.boxShadow='');b.style.boxShadow='0 0 0 3px var(--gold)'});
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
     if(sel===null)return;
     if(pairs[sel][1]===b.dataset.r){b.classList.add('correct');matched++;P.xp+=10;if(matched===pairs.length){$('#matchMsg').textContent='عاش يا بطل! خلصت المطابقة 🎉';confetti()}save()}
     else{b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),600)}
-    sel=null;document.querySelectorAll('[data-l]').forEach(x=>x.classList.remove('correct'));
+    sel=null;document.querySelectorAll('[data-l]').forEach(x=>x.style.boxShadow='');
   });
   scrollToId('miniArea');
 }
@@ -430,7 +430,13 @@ function startTrueFalse(){
     const it=items[i];
     $('#miniArea').innerHTML=`<div class="card"><h3>صح / غلط رش ⚡ ${i+1}/${items.length}</h3><p class="q">${esc(it.statement)}</p>
     <div class="opts"><button class="opt" id="tfT">✅ صح</button><button class="opt" id="tfF">❌ غلط</button></div><p id="tfMsg"></p></div>`;
-    const ans=v=>{const ok=v===it.answer;if(ok){score+=20;P.xp+=10}$('#tfMsg').innerHTML=(ok?'عاش! ':'غلط. ')+esc(it.why);save();i++;setTimeout(render,1400)};
+    const ans=v=>{const ok=v===it.answer;
+      const bT=$('#tfT'),bF=$('#tfF');bT.disabled=true;bF.disabled=true;
+      (it.answer?bT:bF).classList.add('correct');
+      if(!ok)(v?bT:bF).classList.add('wrong');
+      if(ok){score+=20;P.xp+=10;confetti(45)}
+      $('#tfMsg').innerHTML=`<div class="explain ${ok?'ok':'bad'}">${ok?'✅ صح! عاش يا بطل! 🎉':'❌ غلط يا بطل، متزعلش 💪 الإجابة الصح متعلمة بالأخضر.'}<br>${esc(it.why)}</div>`;
+      save();i++;setTimeout(render,2400)};
     $('#tfT').onclick=()=>ans(true);$('#tfF').onclick=()=>ans(false);
   };render();scrollToId('miniArea');
 }
@@ -441,11 +447,17 @@ function startFalling(){
     const it=items[i];
     $('#miniArea').innerHTML=`<div class="card"><h3>إجابات ساقطة 🌧️</h3><p class="q">اختار معنى: <b dir="ltr">${esc(it.word)}</b></p>
     <div class="fallzone">${it.options.map((o,j)=>`<button class="btn primary falling" style="left:${8+j*30}%;top:-50px;animation-duration:${4.5-j*.4}s" data-j="${j}">${esc(o)}</button>`).join('')}</div></div>`;
-    document.querySelectorAll('.falling').forEach(b=>b.onclick=()=>{
-      if(+b.dataset.j===it.answer){score+=20;P.xp+=10;toast('عاش يا بطل! 🎉')}else toast('غلط، اللي بعده يا بطل');
-      save();i++;render();
-    });
-    setTimeout(()=>{if(document.querySelector('.fallzone')){i++;render()}},5200);
+    let done=false;
+    const finish=ok=>{
+      if(done)return;done=true;
+      document.querySelectorAll('.falling').forEach((b,j)=>{b.disabled=true;b.style.animationPlayState='paused';
+        if(j===it.answer)b.classList.add('correct');else if(b.dataset.picked)b.classList.add('wrong')});
+      if(ok){score+=20;P.xp+=10;confetti(45);toast('✅ صح! عاش يا بطل! 🎉')}
+      else toast('❌ غلط يا بطل، الصح متعلم بالأخضر 💪');
+      save();i++;setTimeout(render,1800);
+    };
+    document.querySelectorAll('.falling').forEach(b=>b.onclick=()=>{b.dataset.picked='1';finish(+b.dataset.j===it.answer)});
+    setTimeout(()=>{if(!done&&document.querySelector('.fallzone')){toast('⏰ الوقت خلص يا بطل');finish(false)}},5600);
   };render();scrollToId('miniArea');
 }
 
