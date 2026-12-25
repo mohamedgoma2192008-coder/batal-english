@@ -195,3 +195,44 @@ body.light .rung{background:rgba(255,255,255,.14);color:#fff6e5}
 body.light .explain{background:rgba(0,0,0,.34);color:#fff6e5}
 body.light .toast{background:#170a3d;color:#fff6e5}
 body.light .brand small{color:#ffd166}
+
+/* ===== Performance + answer-feedback fix (2026-12-25) =====
+   The liquid-glass pass put backdrop-filter blur on nearly every element and
+   ran full-page background/filter/box-shadow animations forever, which made
+   the page heavy on phone and laptop. Keep the same look (gradients, neon
+   borders, glassy sheen) but render it cheaply: static background, no
+   per-element backdrop blur, no infinite paint animations. */
+/* Static background (animating background-position repaints the whole page) */
+body,body.light,body:not(.light){animation:none}
+body::before,body::after,body:not(.light)::before,body:not(.light)::after{animation:none;filter:blur(90px);opacity:.32}
+/* No backdrop blur on repeated elements; keep a light one on the topbar only */
+.hero,.plan,.card,.sheet,.drawer,.stat,.btn.ghost,.opt,.level,.input,.chip,.overlay,.drawer-backdrop{
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+.topbar{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* Infinite glow/border animations repaint constantly: make them static neon */
+body:not(.light) .hero,body:not(.light) .plan.paid,body:not(.light) .placement-card{animation:none}
+body:not(.light) .btn.primary,body:not(.light) .btn.gold{animation:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 6px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.45),0 0 14px rgba(255,45,149,.35)}
+.hero-cta .btn{animation:none}
+.brand img,.fighter{animation:none}
+.hero::before{animation:none;opacity:.85}
+/* Answer feedback must win over theme .opt backgrounds in BOTH modes.
+   (body:not(.light) .opt outranked .opt.correct, so correct/wrong colours
+   never showed in the dark mode.) */
+.opt.correct,body:not(.light) .opt.correct,body.light .opt.correct{
+  background:#16a34a!important;border-color:#4ade80!important;color:#fff!important;
+  box-shadow:0 0 0 3px rgba(74,222,128,.45),0 0 22px rgba(34,197,94,.65);opacity:1!important}
+.opt.wrong,body:not(.light) .opt.wrong,body.light .opt.wrong{
+  background:#dc2626!important;border-color:#f87171!important;color:#fff!important;
+  box-shadow:0 0 0 3px rgba(248,113,113,.45),0 0 22px rgba(220,38,38,.6);opacity:1!important}
+.opt:disabled{cursor:default}
+.opt.correct::after{content:" ✅"}
+.opt.wrong::after{content:" ❌"}
+/* Explanation pops in, clearly green/red, and is scrolled into view by JS */
+.explain{animation:explainIn .35s cubic-bezier(.2,.9,.3,1.25) both}
+.explain.ok{border:2px solid #22c55e;background:rgba(22,163,74,.22)}
+.explain.bad{border:2px solid #ef4444;background:rgba(220,38,38,.2)}
+@keyframes explainIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+#feedback{scroll-margin-bottom:24px}
+/* Lighter entrance: sections/cards fade once, no stagger delay holding content */
+section,.plan,.card{animation-duration:.45s}

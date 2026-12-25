@@ -119,9 +119,11 @@ function quickCheck(i){
 }
 function answerQuick(i,j,btn){
   const c=quickState[i]||D.reviewCards[i];const ok=j===c.quick.answer;
-  btn.classList.add(ok?'correct':'wrong');
-  btn.parentElement.insertAdjacentHTML('afterend',`<div class="explain">${ok?'عاش يا بطل! 🎉':'قريبة! متزعلش.'}<br>${esc(c.quick.why)}</div>`);
-  if(ok){P.xp+=20;save()}
+  const opts=[...btn.parentElement.querySelectorAll('.opt')];
+  if(opts.some(o=>o.disabled))return;
+  opts.forEach((o,k)=>{o.disabled=true;if(k===c.quick.answer)o.classList.add('correct');else if(k===j)o.classList.add('wrong')});
+  btn.parentElement.insertAdjacentHTML('afterend',`<div class="explain ${ok?'ok':'bad'}">${ok?'✅ صح! عاش يا بطل! 🎉':'❌ غلط يا بطل، متزعلش 💪 الإجابة الصح متعلمة بالأخضر.'}<br>${esc(c.quick.why)}</div>`);
+  if(ok){P.xp+=20;save();confetti(45)}
 }
 function renderExams(){
   $('#examGrid').innerHTML=D.pastExams.map((e,i)=>`<article class="card"><h3 dir="ltr" style="text-align:left">${esc(e.title)}</h3><p class="mini">${esc(e.label)}</p>
@@ -140,10 +142,10 @@ function renderProfile(){
 }
 function questDone(k){P.quests[today()]=P.quests[today()]||{};P.quests[today()][k]=true}
 function badge(b){if(!P.badges.includes(b)){P.badges.push(b);toast('شارة جديدة: '+b)}}
-function confetti(){
+function confetti(n){
   const c=document.createElement('div');c.className='confetti';
   const colors=['#ffb400','#7c3aed','#22c55e','#ef4444','#38bdf8'];
-  for(let i=0;i<70;i++){const el=document.createElement('i');el.style.left=Math.random()*100+'vw';el.style.background=colors[i%5];el.style.animationDelay=(Math.random()*.5)+'s';c.appendChild(el)}
+  for(let i=0;i<(n||70);i++){const el=document.createElement('i');el.style.left=Math.random()*100+'vw';el.style.background=colors[i%5];el.style.animationDelay=(Math.random()*.5)+'s';c.appendChild(el)}
   document.body.appendChild(c);setTimeout(()=>c.remove(),3200);
 }
 function openSheet(html){$('#sheet').innerHTML=html;$('#overlay').classList.remove('hidden')}
@@ -234,7 +236,7 @@ function answerBattle(i,btn){
     B.score+=pts;P.xp+=Math.round(pts/5);P.gems+=2;
     $('#hero').classList.add('attack');$('#monster').classList.add('hit');
     arena.insertAdjacentHTML('beforeend',`<div class="damage" style="top:120px;left:20%">-${dmg} ${crit?'CRITICAL!':''}</div>`);
-    $('#feedback').innerHTML=`<div class="explain"><b>${crit?'ضربة قاتلة! On fire! 🔥':'عاش يا بطل! Great job! 🎉'}</b> +${pts} نقطة${B.confidence?' · كسبت نقاط الثقة 🎯':''}<br>
+    $('#feedback').innerHTML=`<div class="explain ok"><b>${crit?'ضربة قاتلة! On fire! 🔥':'✅ صح! عاش يا بطل! Great job! 🎉'}</b> +${pts} نقطة${B.confidence?' · كسبت نقاط الثقة 🎯':''}<br>
     <b>ليه الصح صح؟</b> ${esc(q.whyCorrect)}<br><b>ليه باقي الاختيارات غلط؟</b> ${esc(q.whyWrong)}</div>
     <p><button class="btn primary big" onclick="nextQuestion()">السؤال اللي بعده ←</button></p>`;
   }else{
@@ -243,12 +245,15 @@ function answerBattle(i,btn){
     $('#monster').classList.add('attack');arena.classList.add('shake');
     P.mistakes.push({q:q.q,correct:q.options[q.answer],why:q.whyCorrect});
     if(q.skill)P.skills[q.skill]=(P.skills[q.skill]||0)+1;
-    $('#feedback').innerHTML=`<div class="explain"><b>${i===-1?'الوقت خلص!':'غلط يا بطل، متزعلش 💪'}</b>${B.confidence?' · خسرت نقاط الثقة 🎯':''}<br>
+    $('#feedback').innerHTML=`<div class="explain bad"><b>${i===-1?'⏰ الوقت خلص!':'❌ غلط يا بطل، متزعلش 💪'}</b>${B.confidence?' · خسرت نقاط الثقة 🎯':''}<br>
     <b>الإجابة الصح:</b> ${esc(q.options[q.answer])}<br><b>ليه الصح صح؟</b> ${esc(q.whyCorrect)}<br>
     <b>ليه اختيارك غلط؟</b> ${esc(q.whyWrong)}</div>
     <p><button class="btn primary big" onclick="nextQuestion()">كمل ←</button></p>`;
   }
+  const fill=document.querySelector('.hpfill');if(fill)fill.style.width=B.monsterHp+'%';
+  if(ok)confetti(45);
   save();
+  const fb=$('#feedback');if(fb)setTimeout(()=>fb.scrollIntoView({behavior:'smooth',block:'nearest'}),60);
 }
 function nextQuestion(){B.idx++;B.confidence=false;renderQuestion()}
 function finishBattle(win){
