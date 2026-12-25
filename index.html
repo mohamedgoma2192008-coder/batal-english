@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="بطل الإنجليزي">
-<link rel="stylesheet" href="styles.css?v=20261225a">
+<link rel="stylesheet" href="styles.css?v=20261225b">
 </head>
 <body>
 <header class="topbar">
@@ -38,6 +38,7 @@
     <a href="#challenges">🏅 لوحة الشرف</a>
     <a href="#review">📚 شرح ومراجعة المنهج</a>
     <a href="#exams">📝 امتحانات سابقة</a>
+    <a href="#pdfs">📄 ملفات PDF للتحميل</a>
     <a href="#minigames">🎮 الألعاب المصغرة</a>
     <a href="#plans">⭐ الاشتراك والخطط</a>
     <a href="#me">👤 حسابي وتقدمي</a>
@@ -66,7 +67,7 @@
   </div>
   <div class="plan paid">
     <h3>بطل الإنجليزي ⭐ 100 جنيه/شهر</h3><p class="en" dir="ltr">One plan. All battles unlocked.</p>
-    <ul><li>كل المعارك لحد البوس ومستوى الامتحان</li><li>شرح ومراجعة المنهج كاملة (12 وحدة + القصة)</li><li>امتحانات سابقة كاملة بنموذج إجابة</li><li>اختبار تحديد مستوى كامل وتقرير A1–C1</li><li>تحديات وألعاب بلا حد</li><li>دفتر أخطاء وتقرير نقاط ضعف</li><li>محتوى جديد كل شهر</li></ul>
+    <ul><li>كل المعارك لحد البوس ومستوى الامتحان</li><li>شرح ومراجعة المنهج كاملة (12 وحدة + القصة)</li><li>امتحانات سابقة كاملة بنموذج إجابة</li><li>اختبار تحديد مستوى كامل وتقرير A1–C1</li><li>تحديات وألعاب بلا حد</li><li>دفتر أخطاء وتقرير نقاط ضعف</li><li>ملفات PDF أسئلة + إجابات لكل وحدة، حمّلها وحلها براحتك 📄</li><li>محتوى جديد كل شهر</li></ul>
     <button class="btn gold big" onclick="openPaywall()">اشترك بفودافون كاش</button>
   </div>
 </section>
@@ -125,6 +126,12 @@
   <div id="examGrid" class="cards"></div>
 </section>
 
+<section id="pdfs">
+  <h2>ملفات PDF للتحميل 📄</h2>
+  <p>مش عايز تحل على الموقع؟ حمّل أسئلة كل وحدة PDF وحلها على ورق براحتك، والإجابات بالشرح في ملف لوحدها. دي ميزة الخطة المدفوعة 👑</p>
+  <div id="pdfGrid" class="cards"></div>
+</section>
+
 <section id="minigames">
   <h2>ألعاب مصغرة 🎮</h2>
   <div class="cards three">
@@ -161,7 +168,7 @@
 
 <script defer src="https://mohamedgoma2192008-coder.github.io/batal-english/data.js"></script>
 <script defer src="https://mohamedgoma2192008-coder.github.io/batal-english/cycle2.js"></script>
-<script defer src="app.js?v=20261225a"></script>
+<script defer src="app.js?v=20261225b"></script>
 <script>
 (function(){var b=document.getElementById('themeBtn');function apply(m){document.body.classList.toggle('light',m==='light');b.textContent=m==='light'?'🌙':'☀️';try{localStorage.setItem('batal-theme',m)}catch(e){}}
 var saved='dark';try{saved=localStorage.getItem('batal-theme')||'dark'}catch(e){}

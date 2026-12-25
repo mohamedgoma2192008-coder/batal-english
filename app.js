@@ -130,6 +130,52 @@ function renderExams(){
   <button class="btn primary" onclick="startExam(${i},true)">عينة مجانية</button>
   <button class="btn gold" onclick="${isPaid()?`startExam(${i},false)`:'openPaywall()'}">${isPaid()?'العب المجموعة كاملة':'🔒 الكاملة في الخطة'}</button></article>`).join('');
 }
+/* ---------- Downloadable PDF worksheets (paid) ----------
+   Original exam-style questions from the game's own bank (not copied from
+   any book). Rendered as a clean printable page; the browser's
+   "Save as PDF" produces the file, so Arabic shaping stays perfect. */
+function renderPdfs(){
+  const el=$('#pdfGrid');if(!el)return;
+  el.innerHTML=D.reviewCards.map(c=>{
+    const n=unitPool(c.bankUnit).length;
+    return `<article class="card"><h3 dir="ltr" style="text-align:left">${isPaid()?'':'🔒 '}${esc(c.title)}</h3>
+    <p class="mini">${n} سؤال على نمط الامتحان · أسئلة وإجابات بالشرح في ملفين منفصلين</p>
+    <p><button class="btn primary" onclick="downloadPdf('${c.bankUnit}','questions')">📄 حمّل الأسئلة PDF</button>
+    <button class="btn gold" onclick="downloadPdf('${c.bankUnit}','answers')">✅ حمّل الإجابات PDF</button></p></article>`}).join('');
+}
+function downloadPdf(unit,kind){
+  if(!isPaid())return openPaywall('ملفات الـ PDF دي من مميزات الخطة المدفوعة يا بطل 👑 افتح الخطة وحمّل أسئلة وإجابات كل وحدة.');
+  const card=D.reviewCards.find(c=>c.bankUnit===unit)||{title:unit};
+  const tiers=['سهل','متوسط','صعب','مستوى الامتحان'];
+  const qs=[...unitPool(unit)].sort((a,b)=>tiers.indexOf(a.tier)-tiers.indexOf(b.tier));
+  const letters=['a','b','c','d'];
+  const isAns=kind==='answers';
+  const body=qs.map((q,i)=>isAns
+    ? `<div class="qa"><p><b>${i+1}.</b> ${esc(q.q)}</p><p class="ans">✅ الإجابة: <b>${letters[q.answer]}) ${esc(q.options[q.answer])}</b></p><p class="why">${esc(q.whyCorrect)}</p></div>`
+    : `<div class="qa"><p><b>${i+1}.</b> ${esc(q.q)} <span class="tier">${esc(q.tier||'')}</span></p><div class="opts">${q.options.map((o,j)=>`<span>${letters[j]}) ${esc(o)}</span>`).join('')}</div></div>`
+  ).join('');
+  const title=`${card.title} — ${isAns?'Answers':'Questions'}`;
+  const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)} | بطل الإنجليزي</title>
+  <style>body{font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;color:#1a1033;margin:28px;line-height:1.7}
+  h1{font-size:22px;margin:0}.sub{color:#555;margin:4px 0 18px}
+  .qa{border-bottom:1px solid #ddd;padding:10px 0;page-break-inside:avoid}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin-inline-start:18px}
+  .tier{color:#888;font-size:12px}.ans{color:#15803d}.why{color:#444;margin-inline-start:18px}
+  .bar{background:#fff7e6;border:1px solid #ffb400;border-radius:12px;padding:12px 16px;margin-bottom:18px}
+  .bar button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:900;cursor:pointer}
+  footer{margin-top:26px;color:#666;text-align:center}
+  @media print{.bar{display:none}body{margin:12px}}</style></head><body>
+  <div class="bar">📄 عشان تحفظ الملف: اضغط الزرار واختار <b>«حفظ كـ PDF» / Save as PDF</b> <button onclick="window.print()">احفظ PDF</button></div>
+  <h1 dir="ltr" style="text-align:right">🏆 ${esc(card.title)}</h1>
+  <p class="sub">بطل الإنجليزي · ${isAns?'نموذج الإجابات بالشرح':'أسئلة تدريبية على نمط الامتحان'} · ${qs.length} سؤال · الاسم: __________</p>
+  ${body}
+  <footer>بطل الإنجليزي · <span dir="ltr">Developed by: Eng. Mohamed Gomaa</span></footer>
+  <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),400))<\/script>
+  </body></html>`;
+  const w=window.open('','_blank');
+  if(!w)return toast('اسمح بالنوافذ المنبثقة عشان الملف يفتح يا بطل 📄');
+  w.document.write(html);w.document.close();
+}
 function renderProfile(){
   $('#profileBox').innerHTML=user?`<b>أهلًا يا ${esc(user.name)} 👋</b><br>${esc(user.email)} · ${esc(user.phone||'')}<br>${isPaid()?'👑 خطتك شغالة لحد '+new Date(P.paidUntil).toLocaleDateString('ar-EG'):'انت على المجاني، افتح الخطة عشان كل حاجة.'}<br><br><button class="btn ghost" onclick="logout()">تسجيل خروج</button>`
     :`<b>بتلعب كضيف</b><br>اعمل حساب عشان تقدمك يتحفظ ويرجعلك من أي جهاز.<br><br><button class="btn primary" onclick="openAuth('signup')">اعمل حساب مجانًا</button>`;
@@ -522,7 +568,7 @@ $('#installBtn').onclick=installApp;$('#installBtn2').onclick=installApp;
 if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{});
 
 /* ---------- Init ---------- */
-function renderAll(){renderStats();renderMaps();renderReview();renderExams();renderProfile()}
+function renderAll(){renderStats();renderMaps();renderReview();renderExams();renderPdfs();renderProfile()}
 $('#reviewSearch').addEventListener('input',renderReview);
 touchStreak();renderAll();loadBoards();
 if(token)api('me').then(j=>{if(j.user){user=j.user;localStorage.setItem('batal_user',JSON.stringify(user));if(j.progress)P=Object.assign(freshProgress(),j.progress);if(user.premiumUntil)P.paidUntil=Math.max(P.paidUntil||0,user.premiumUntil);save();renderAll()}}).catch(()=>{});
