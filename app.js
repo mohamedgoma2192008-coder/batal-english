@@ -85,6 +85,7 @@ function league(){return P.xp>=3000?'💎 ألماسي':P.xp>=1500?'🥇 دهب�
 function renderStats(){
   $('#stats').innerHTML=`<span class="stat">🔥 ${P.streak}</span><span class="stat">⭐ ${P.xp} XP</span><span class="stat">💎 ${P.gems}</span><span class="stat">❤️ دوري ${league()}</span>${isPaid()?'<span class="stat">👑 مشترك</span>':''}`;
   $('#authBtn').textContent=user?('👋 '+user.name.split(' ')[0]):'سجّل دخول';
+  if(typeof syncAdminBtn==='function')syncAdminBtn();
 }
 function levelFlames(i){return '🔥'.repeat(Math.min(4,1+Math.floor(i/2)))}
 function renderMaps(){
@@ -545,9 +546,21 @@ function openPaywall(msg=''){
 }
 
 /* ---------- Admin (owner only) ---------- */
-if(new URLSearchParams(location.search).get('owner')==='1')localStorage.setItem('batal_owner','1');
-if(localStorage.getItem('batal_owner')==='1')$('#adminBtn').classList.remove('hidden');
-$('#adminBtn').onclick=()=>{
+/* Admin is owner-only by account: the button is not in the page at all
+   unless the signed-in account is the owner's email. The admin key is
+   still required to open the panel. */
+const OWNER_EMAIL='mohamedgoma2192008@gmail.com';
+localStorage.removeItem('batal_owner');
+function syncAdminBtn(){
+  const isOwner=!!(user&&user.email&&user.email.trim().toLowerCase()===OWNER_EMAIL);
+  let b=$('#adminBtn');
+  if(isOwner&&!b){
+    b=document.createElement('button');b.className='btn ghost';b.id='adminBtn';b.textContent='الإدارة';
+    b.onclick=openAdmin;
+    document.querySelector('.top-actions').appendChild(b);
+  }else if(!isOwner&&b){b.remove()}
+}
+function openAdmin(){
   openSheet(`<h2>لوحة إدارة الاشتراكات 🔐</h2>
   <form id="adminForm"><label>مفتاح الإدارة</label>
   <div style="position:relative"><input class="input" name="adminKey" type="password" required autocomplete="current-password"><button type="button" aria-label="إظهار المفتاح" onclick="togglePass(this)" style="position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1.2rem;cursor:pointer">👁️</button></div>
