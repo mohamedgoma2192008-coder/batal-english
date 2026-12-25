@@ -150,17 +150,27 @@ function downloadPdf(unit,kind){
   const qs=[...unitPool(unit)].sort((a,b)=>tiers.indexOf(a.tier)-tiers.indexOf(b.tier));
   const letters=['a','b','c','d'];
   const isAns=kind==='answers';
-  const body=qs.map((q,i)=>isAns
+  const secOf=q=>{const sk=(q.skill||'').toLowerCase();
+    if(sk.includes('vocabulary'))return 'A) Vocabulary — كلمات الوحدة';
+    if(sk.includes('synonym'))return 'B) Synonyms — مرادفات';
+    if(sk.includes('use in sentence'))return 'C) Use in a Sentence — استخدام الكلمة في جملة';
+    if(sk.includes('translation'))return 'D) Translation — ترجمة';
+    return 'E) Grammar — قواعد الوحدة'};
+  const order=['A)','B)','C)','D)','E)'];
+  const grouped=[...qs].sort((a,b)=>order.indexOf(secOf(a).slice(0,2))-order.indexOf(secOf(b).slice(0,2))||tiers.indexOf(a.tier)-tiers.indexOf(b.tier));
+  let lastSec='';
+  const body=grouped.map((q,i)=>{const sec=secOf(q);const head=sec!==lastSec?`<h2 class="sec">${sec}</h2>`:'';lastSec=sec;
+    return head+(isAns
     ? `<div class="qa"><p><b>${i+1}.</b> ${esc(q.q)}</p><p class="ans">✅ الإجابة: <b>${letters[q.answer]}) ${esc(q.options[q.answer])}</b></p><p class="why">${esc(q.whyCorrect)}</p></div>`
-    : `<div class="qa"><p><b>${i+1}.</b> ${esc(q.q)} <span class="tier">${esc(q.tier||'')}</span></p><div class="opts">${q.options.map((o,j)=>`<span>${letters[j]}) ${esc(o)}</span>`).join('')}</div></div>`
-  ).join('');
+    : `<div class="qa"><p><b>${i+1}.</b> ${esc(q.q)} <span class="tier">${esc(q.tier||'')}</span></p><div class="opts">${q.options.map((o,j)=>`<span>${letters[j]}) ${esc(o)}</span>`).join('')}</div></div>`);
+  }).join('');
   const title=`${card.title} — ${isAns?'Answers':'Questions'}`;
   const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)} | بطل الإنجليزي</title>
   <style>body{font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;color:#1a1033;margin:28px;line-height:1.7}
   h1{font-size:22px;margin:0}.sub{color:#555;margin:4px 0 18px}
   .qa{border-bottom:1px solid #ddd;padding:10px 0;page-break-inside:avoid}
   .opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin-inline-start:18px}
-  .tier{color:#888;font-size:12px}.ans{color:#15803d}.why{color:#444;margin-inline-start:18px}
+  .tier{color:#888;font-size:12px}.sec{background:#efe9ff;border-inline-start:5px solid #7c3aed;padding:8px 12px;border-radius:8px;font-size:17px;margin:22px 0 6px;page-break-after:avoid}.ans{color:#15803d}.why{color:#444;margin-inline-start:18px}
   .bar{background:#fff7e6;border:1px solid #ffb400;border-radius:12px;padding:12px 16px;margin-bottom:18px}
   .bar button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:900;cursor:pointer}
   footer{margin-top:26px;color:#666;text-align:center}
