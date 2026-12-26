@@ -102,9 +102,9 @@ function renderReview(){
     const locked=!c.free&&!isPaid();
     return `<article class="card"><h3 dir="ltr" style="text-align:left">${locked?'🔒 ':''}${esc(c.title)}</h3>
     ${locked?`<p>شرح كامل: كلمات وقواعد وفخاخ امتحان وسؤال سريع.</p><button class="btn gold" onclick="openPaywall()">افتح في الخطة</button>`
-    :`<p><b>أهم كلمات:</b></p><ul>${(c.vocab||[]).map(v=>`<li dir="ltr" style="text-align:left"><b>${esc(v[0])}</b> — ${esc(v[1])}</li>`).join('')}</ul>
+    :`<p><b>أهم كلمات:</b></p><ul>${(c.vocab||[]).map(v=>`<li dir="ltr" style="text-align:left"><b>${esc(v[0])}</b> — <span dir="rtl">${esc(v[1])}</span></li>`).join('')}</ul>
       <p><b>القاعدة:</b> ${esc(c.grammar)}</p><p dir="ltr" style="text-align:left"><i>${esc(c.example)}</i></p>
-      <p><b>⚠️ فخ امتحان:</b> ${esc(c.trap)}</p>
+      <p><b>⚠️ فخ امتحان:</b> ${esc((c.trap||'').replace(/^فخ الامتحان:\s*/,''))}</p>
       <button class="btn primary" onclick="quickCheck(${i})">سؤال سريع</button><div id="quick-${i}"></div>`}
     </article>`}).join('')||'<p>مفيش نتائج، جرب كلمة تانية.</p>';
 }
