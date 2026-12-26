@@ -11,15 +11,15 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="بطل الإنجليزي">
-<link rel="stylesheet" href="styles.css?v=20261225e">
+<link rel="stylesheet" href="styles.css?v=20261226a">
 </head>
 <body>
 <header class="topbar">
-  <button class="btn ghost menu-btn" id="menuBtn" aria-label="افتح القايمة" aria-expanded="false">☰</button>
+  <button class="btn ghost menu-btn" id="menuBtn" aria-label="افتح القائمة" aria-expanded="false">☰</button>
   <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>بطل الإنجليزي</b><small>English Champion</small></div></div>
   <div class="stats" id="stats"></div>
   <div class="top-actions">
-    <button class="btn ghost theme-btn" id="themeBtn" aria-label="بدّل الوضع الفاتح والغامق">☀️</button>
+    <button class="btn ghost theme-btn" id="themeBtn" aria-label="بدّل وضع الألوان">☀️</button>
     <button class="btn ghost" id="installBtn">📲 نزّل التطبيق</button>
     <button class="btn primary" id="authBtn">سجّل دخول</button>
   </div>
@@ -27,8 +27,8 @@
 
 <div id="drawerWrap" class="drawer-wrap hidden">
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <nav class="drawer" id="drawer" aria-label="قايمة أقسام اللعبة">
-    <div class="drawer-head"><b>🏆 بطل الإنجليزي</b><button class="btn ghost" id="drawerClose" aria-label="اقفل القايمة">✕</button></div>
+  <nav class="drawer" id="drawer" aria-label="قائمة أقسام اللعبة">
+    <div class="drawer-head"><b>🏆 بطل الإنجليزي</b><button class="btn ghost" id="drawerClose" aria-label="اقفل القائمة">✕</button></div>
     <a href="#home">🏠 الرئيسية</a>
     <a href="#sections">🎓 منهج تالتة ثانوي</a>
     <a href="#sections">🌍 إنجليزي عام</a>
@@ -62,11 +62,11 @@
 <section class="plans" id="plans">
   <div class="plan free">
     <h3>مجاني 🎁</h3><p class="en" dir="ltr">Start free, fall in love.</p>
-    <ul><li>أول معركتين منهج + أول معركتين عام</li><li>تحدي صحاب واحد كل يوم</li><li>شرح Unit 1 كامل</li><li>عينات امتحانات سابقة</li><li>ستريك ونقط ولوحات شرف</li></ul>
+    <ul><li>أول معركتين منهج + أول معركتين عام</li><li>تحدي صحاب واحد كل يوم</li><li>شرح Unit 1 كامل</li><li>عيّنة من الامتحانات السابقة</li><li>ستريك ونقاط ولوحات شرف</li></ul>
   </div>
   <div class="plan paid">
     <h3>بطل الإنجليزي ⭐ 100 جنيه/شهر</h3><p class="en" dir="ltr">One plan. All battles unlocked.</p>
-    <ul><li>كل المعارك لحد البوس ومستوى الامتحان</li><li>شرح ومراجعة المنهج كاملة (12 وحدة + القصة)</li><li>امتحانات سابقة كاملة بنموذج إجابة</li><li>اختبار تحديد مستوى كامل وتقرير A1–C1</li><li>تحديات وألعاب بلا حد</li><li>دفتر أخطاء وتقرير نقاط ضعف</li><li>ملفات PDF أسئلة + إجابات لكل وحدة، حمّلها وحلها براحتك 📄</li><li>محتوى جديد كل شهر</li></ul>
+    <ul><li>كل المعارك لحد البوس ومستوى الامتحان</li><li>شرح ومراجعة المنهج كاملة (12 وحدة + القصة)</li><li>امتحانات سابقة كاملة بنموذج إجابة</li><li>اختبار تحديد مستوى كامل وتقرير A1–C1</li><li>تحديات وألعاب بلا حدود</li><li>دفتر أخطاء وتقرير نقاط ضعف</li><li>ملفات PDF أسئلة + إجابات لكل وحدة، حمّلها وحلها براحتك 📄</li><li>محتوى جديد كل شهر</li></ul>
     <button class="btn gold big" onclick="openPaywall()">اشترك بفودافون كاش</button>
   </div>
 </section>
@@ -86,7 +86,7 @@
       <p class="en" dir="ltr">Small steps, big English.</p>
       <div id="genMap" class="map"></div>
       <button class="btn primary" onclick="startPlacement()">🎯 اختبار تحديد المستوى</button>
-      <p class="mini">الاختبار الكامل 30 سؤال في الخطة المدفوعة.</p>
+      <p class="mini">الاختبار الكامل 30 سؤالًا في الخطة المدفوعة.</p>
     </article>
   </div>
 </section>
@@ -96,7 +96,7 @@
     <h2>🎯 اختبار تحديد المستوى</h2>
     <p class="en" dir="ltr">Find your level. Start from the right place.</p>
     <p>اختبار تحديد مستوى خاص ببطل الإنجليزي بأنواع أسئلة مختلفة: مطابقة، بناء جملة، كتابة، اسمع واكتب، قراءة، ترجمة، صورة وكلمة، وصح/غلط. بيصعب ويخف حسب إجاباتك.</p>
-    <p><b>الاختبار كله في الخطة المدفوعة</b>: 30 سؤال + تقرير مستواك من A1 لحد C1.</p>
+    <p><b>الاختبار كله في الخطة المدفوعة</b>: 30 سؤالًا + تقرير مستواك من A1 لحد C1.</p>
     <button class="btn gold big" onclick="startPlacement()">🔒 ابدأ اختبار تحديد المستوى</button>
   </article>
 </section>
@@ -121,13 +121,13 @@
 
 <section id="exams">
   <h2>امتحانات ثانوية عامة سابقة 📝</h2>
-  <p>مجموعات مبنية على امتحانات ونماذج موثقة بصياغة أصلية، وأسئلة مشابهة متسمية بوضوح. عينة مجانية والكامل في الخطة.</p>
+  <p>مجموعات مبنية على امتحانات ونماذج موثقة بصياغة أصلية، وأسئلة مشابهة مكتوب عليها بوضوح. عينة مجانية والكامل في الخطة.</p>
   <div id="examGrid" class="cards"></div>
 </section>
 
 <section id="pdfs">
   <h2>ملفات PDF للتحميل 📄</h2>
-  <p>مش عايز تحل على الموقع؟ حمّل أسئلة كل وحدة PDF وحلها على ورق براحتك، والإجابات بالشرح في ملف لوحدها. دي ميزة الخطة المدفوعة 👑</p>
+  <p>مش عايز تحل على الموقع؟ حمّل أسئلة كل وحدة PDF وحلها على ورق براحتك، والإجابات بالشرح في ملف لوحده. دي ميزة الخطة المدفوعة 👑</p>
   <div id="pdfGrid" class="cards"></div>
 </section>
 
@@ -135,7 +135,7 @@
   <h2>ألعاب مصغرة 🎮</h2>
   <div class="cards three">
     <article class="card"><h3>مطابقة كلمات</h3><button class="btn primary" onclick="startMatching()">العب</button></article>
-    <article class="card"><h3>صح / غلط رش</h3><button class="btn primary" onclick="startTrueFalse()">العب</button></article>
+    <article class="card"><h3>صح / غلط بسرعة</h3><button class="btn primary" onclick="startTrueFalse()">العب</button></article>
     <article class="card"><h3>إجابات ساقطة</h3><button class="btn primary" onclick="startFalling()">العب</button></article>
   </div>
   <div id="miniArea"></div>
@@ -154,7 +154,7 @@
 
 <section class="install card" id="installCard">
   <h2>نزّل «بطل الإنجليزي» على جهازك 📲</h2>
-  <p>أيقونة على الشاشة ويفتح ملء الشاشة زي التطبيق، على الفون واللاب.</p>
+  <p>أيقونة على الشاشة ويفتح ملء الشاشة زي التطبيق، على الموبايل واللابتوب.</p>
   <button class="btn primary big" id="installBtn2">نزّل التطبيق</button>
   <div id="installHelp" class="mini"></div>
 </section>
@@ -167,7 +167,7 @@
 
 <script defer src="https://mohamedgoma2192008-coder.github.io/batal-english/data.js"></script>
 <script defer src="https://mohamedgoma2192008-coder.github.io/batal-english/cycle2.js"></script>
-<script defer src="app.js?v=20261225e"></script>
+<script defer src="app.js?v=20261226a"></script>
 <script>
 (function(){var b=document.getElementById('themeBtn');function apply(m){document.body.classList.toggle('light',m==='light');b.textContent=m==='light'?'🌙':'☀️';try{localStorage.setItem('batal-theme',m)}catch(e){}}
 var saved='dark';try{saved=localStorage.getItem('batal-theme')||'dark'}catch(e){}

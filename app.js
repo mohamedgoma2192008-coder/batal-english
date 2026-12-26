@@ -81,7 +81,7 @@ function touchStreak(){
   if(P.lastDay===y)P.streak++;else if(P.lastDay&&P.freeze>0){P.freeze--;toast('استعملنا تجميد الستريك، سلسلتك في أمان ❄️')}else P.streak=1;
   P.lastDay=t;
 }
-function league(){return P.xp>=3000?'💎 ألماسي':P.xp>=1500?'🥇 دهبي':P.xp>=700?'🥈 فضي':'🥉 برونزي'}
+function league(){return P.xp>=3000?'💎 ألماسي':P.xp>=1500?'🥇 ذهبي':P.xp>=700?'🥈 فضي':'🥉 برونزي'}
 function renderStats(){
   $('#stats').innerHTML=`<span class="stat">🔥 ${P.streak}</span><span class="stat">⭐ ${P.xp} XP</span><span class="stat">💎 ${P.gems}</span><span class="stat">❤️ دوري ${league()}</span>${isPaid()?'<span class="stat">👑 مشترك</span>':''}`;
   $('#authBtn').textContent=user?('👋 '+user.name.split(' ')[0]):'سجّل دخول';
@@ -123,7 +123,7 @@ function answerQuick(i,j,btn){
   const opts=[...btn.parentElement.querySelectorAll('.opt')];
   if(opts.some(o=>o.disabled))return;
   opts.forEach((o,k)=>{o.disabled=true;if(k===c.quick.answer)o.classList.add('correct');else if(k===j)o.classList.add('wrong')});
-  btn.parentElement.insertAdjacentHTML('afterend',`<div class="explain ${ok?'ok':'bad'}">${ok?'✅ صح! عاش يا بطل! 🎉':'❌ غلط يا بطل، متزعلش 💪 الإجابة الصح متعلمة بالأخضر.'}<br>${esc(c.quick.why)}</div>`);
+  btn.parentElement.insertAdjacentHTML('afterend',`<div class="explain ${ok?'ok':'bad'}">${ok?'✅ صح! عاش يا بطل! 🎉':'❌ غلط يا بطل، متزعلش 💪 الإجابة الصح مظللة بالأخضر.'}<br>${esc(c.quick.why)}</div>`);
   if(ok){P.xp+=20;save();confetti(45)}
 }
 function renderExams(){
@@ -176,7 +176,7 @@ function downloadPdf(unit,kind){
   .bar button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:900;cursor:pointer}
   footer{margin-top:26px;color:#666;text-align:center}
   @media print{.bar{display:none}body{margin:12px}}</style></head><body>
-  <div class="bar">📄 عشان تحفظ الملف: اضغط الزرار واختار <b>«حفظ كـ PDF» / Save as PDF</b> <button onclick="window.print()">احفظ PDF</button></div>
+  <div class="bar">📄 عشان تحفظ الملف: اضغط الزر واختار <b>«حفظ كـ PDF» / Save as PDF</b> <button onclick="window.print()">احفظ PDF</button></div>
   <h1 dir="ltr" style="text-align:right">🏆 ${esc(card.title)}</h1>
   <p class="sub">بطل الإنجليزي · ${isAns?'نموذج الإجابات بالشرح':'أسئلة تدريبية على نمط الامتحان'} · ${qs.length} سؤال · الاسم: __________</p>
   ${body}
@@ -224,7 +224,7 @@ function startExam(i,sample){
 function startChallenge(kind){
   if(!isPaid()){
     if(P.challengeDay!==today()){P.challengeDay=today();P.challengeCount=0}
-    if(P.challengeCount>=1)return openPaywall('خلصت تحدي النهاردة المجاني يا بطل! الخطة بتفتح تحديات بلا حد.');
+    if(P.challengeCount>=1)return openPaywall('خلصت تحدي النهاردة المجاني يا بطل! الخطة بتفتح تحديات بلا حدود.');
   }
   const curr=curriculumPool(),gen=generalPool();
   const qs=kind==='curriculum'?sampleQuestions(curr,10):kind==='general'?sampleQuestions(gen,10)
@@ -321,25 +321,25 @@ function finishBattle(win){
   openSheet(`<div class="arena"><div style="font-size:5rem">${win?'🏆':'💪'}</div>
   <h2>${win?'Victory! Great job, champion! 🎉':'قريبة يا بطل، حاول تاني!'}</h2>
   <p style="font-size:2rem">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</p>
-  <p>نقطك: <b>${B.score}</b> · الصعوبة طلعت معاك لحد مستوى الامتحان 🔥</p>
+  <p>نقاطك: <b>${B.score}</b> · الصعوبة طلعت معاك لحد مستوى الامتحان 🔥</p>
   ${B.challenge?`<p><button class="btn gold big" onclick="shareChallenge('${B.challenge}',${B.score})">📤 اتحدى صاحبك يكسر رقمك</button></p>`:''}
   <p><button class="btn primary big" onclick="closeSheet()">ارجع للخريطة</button></p></div>`);
 }
 function shareChallenge(kind,score){
   const text=`أنا جبت ${score} نقطة في ${kind==='mixed'?'التحدي الميكس':kind==='curriculum'?'تحدي المنهج':'تحدي الإنجليزي العام'} في لعبة بطل الإنجليزي 🏆 تقدر تغلبني؟ العب مجانًا: ${location.href}`;
   if(navigator.share)navigator.share({title:'بطل الإنجليزي',text}).catch(()=>{});
-  else{navigator.clipboard&&navigator.clipboard.writeText(text);toast('اتنسخ نص التحدي، ابعته لصاحبك 📤')}
+  else{navigator.clipboard&&navigator.clipboard.writeText(text);toast('تم نسخ نص التحدي، ابعته لصاحبك 📤')}
 }
 function inviteFriend(){
   const text=`يلا نلعب بطل الإنجليزي 🏆 اتعلم إنجليزي كلعبة واغلبني في التحدي! ابدأ مجانًا: ${location.href}`;
   if(navigator.share)navigator.share({title:'بطل الإنجليزي',text}).catch(()=>{});
-  else{navigator.clipboard&&navigator.clipboard.writeText(text);toast('اتنسخت الدعوة 📤')}
+  else{navigator.clipboard&&navigator.clipboard.writeText(text);toast('تم نسخ الدعوة 📤')}
 }
 async function loadBoards(){
   for(const kind of ['curriculum','general','mixed']){
     try{const j=await api('leaderboard',{kind});
-      document.getElementById('board-'+kind).innerHTML='<b>👑 لوحة الشرف</b><br>'+(j.board&&j.board.length?j.board.map((r,i)=>`${i+1}. ${esc(r.name)} — ${r.score}`).join('<br>'):'لسه فاضية، كن أول بطل!');
-    }catch(e){document.getElementById('board-'+kind).innerHTML='<b>👑 لوحة الشرف</b><br>سجل دخول والعب عشان تطلع هنا.'}
+      document.getElementById('board-'+kind).innerHTML='<b>👑 لوحة الشرف</b><br>'+(j.board&&j.board.length?j.board.map((r,i)=>`${i+1}. ${esc(r.name)} — ${r.score}`).join('<br>'):'لسه فاضية، خليك أول بطل!');
+    }catch(e){document.getElementById('board-'+kind).innerHTML='<b>👑 لوحة الشرف</b><br>سجّل دخول والعب عشان تطلع هنا.'}
   }
 }
 
@@ -427,16 +427,16 @@ function startMatching(){
 function startTrueFalse(){
   miniGate();let i=0,score=0;const items=shuffle(D.miniGames.trueFalse||[]).slice(0,10);
   const render=()=>{
-    if(i>=items.length){$('#miniArea').innerHTML=`<div class="card arena"><h3>خلصت! 🎉</h3><p>نقطك ${score}</p></div>`;confetti();return}
+    if(i>=items.length){$('#miniArea').innerHTML=`<div class="card arena"><h3>خلصت! 🎉</h3><p>نقاطك ${score}</p></div>`;confetti();return}
     const it=items[i];
-    $('#miniArea').innerHTML=`<div class="card"><h3>صح / غلط رش ⚡ ${i+1}/${items.length}</h3><p class="q">${esc(it.statement)}</p>
+    $('#miniArea').innerHTML=`<div class="card"><h3>صح / غلط بسرعة ⚡ ${i+1}/${items.length}</h3><p class="q">${esc(it.statement)}</p>
     <div class="opts"><button class="opt" id="tfT">✅ صح</button><button class="opt" id="tfF">❌ غلط</button></div><p id="tfMsg"></p></div>`;
     const ans=v=>{const ok=v===it.answer;
       const bT=$('#tfT'),bF=$('#tfF');bT.disabled=true;bF.disabled=true;
       (it.answer?bT:bF).classList.add('correct');
       if(!ok)(v?bT:bF).classList.add('wrong');
       if(ok){score+=20;P.xp+=10;confetti(45)}
-      $('#tfMsg').innerHTML=`<div class="explain ${ok?'ok':'bad'}">${ok?'✅ صح! عاش يا بطل! 🎉':'❌ غلط يا بطل، متزعلش 💪 الإجابة الصح متعلمة بالأخضر.'}<br>${esc(it.why)}</div>`;
+      $('#tfMsg').innerHTML=`<div class="explain ${ok?'ok':'bad'}">${ok?'✅ صح! عاش يا بطل! 🎉':'❌ غلط يا بطل، متزعلش 💪 الإجابة الصح مظللة بالأخضر.'}<br>${esc(it.why)}</div>`;
       save();i++;setTimeout(render,2400)};
     $('#tfT').onclick=()=>ans(true);$('#tfF').onclick=()=>ans(false);
   };render();scrollToId('miniArea');
@@ -444,7 +444,7 @@ function startTrueFalse(){
 function startFalling(){
   miniGate();const items=shuffle(D.miniGames.falling||[]).slice(0,10);let i=0,score=0;
   const render=()=>{
-    if(i>=items.length){$('#miniArea').innerHTML=`<div class="card arena"><h3>خلصت! 🎉 نقطك ${score}</h3></div>`;confetti();return}
+    if(i>=items.length){$('#miniArea').innerHTML=`<div class="card arena"><h3>خلصت! 🎉 نقاطك ${score}</h3></div>`;confetti();return}
     const it=items[i];
     $('#miniArea').innerHTML=`<div class="card"><h3>إجابات ساقطة 🌧️</h3><p class="q">اختار معنى: <b dir="ltr">${esc(it.word)}</b></p>
     <div class="fallzone">${it.options.map((o,j)=>`<button class="btn primary falling" style="left:${8+j*30}%;top:-50px;animation-duration:${4.5-j*.4}s" data-j="${j}">${esc(o)}</button>`).join('')}</div></div>`;
@@ -454,7 +454,7 @@ function startFalling(){
       document.querySelectorAll('.falling').forEach((b,j)=>{b.disabled=true;b.style.animationPlayState='paused';
         if(j===it.answer)b.classList.add('correct');else if(b.dataset.picked)b.classList.add('wrong')});
       if(ok){score+=20;P.xp+=10;confetti(45);toast('✅ صح! عاش يا بطل! 🎉')}
-      else toast('❌ غلط يا بطل، الصح متعلم بالأخضر 💪');
+      else toast('❌ غلط يا بطل، الصح مظلل بالأخضر 💪');
       save();i++;setTimeout(render,1800);
     };
     document.querySelectorAll('.falling').forEach(b=>b.onclick=()=>{b.dataset.picked='1';finish(+b.dataset.j===it.answer)});
@@ -494,13 +494,13 @@ function openAuth(mode='login'){
   };
   const rf=$('#resetForm');
   if(rf)rf.onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
-    try{await api('resetPassword',{email:f.get('email'),code:f.get('code'),newPassword:f.get('newPassword')});toast('اتغيرت كلمة السر، سجل دخول بيها ✅')}
+    try{await api('resetPassword',{email:f.get('email'),code:f.get('code'),newPassword:f.get('newPassword')});toast('تم تغيير كلمة السر، سجّل دخول بيها ✅')}
     catch(err){toast(err.message)}};
 }
 async function logout(){
   try{await api('logout')}catch(e){}
   token='';user=null;localStorage.removeItem('batal_token');localStorage.removeItem('batal_user');
-  P=freshProgress();save();renderAll();toast('سجلنا خروجك، نشوفك قريب يا بطل 👋');
+  P=freshProgress();save();renderAll();toast('تم تسجيل خروجك، نشوفك قريب يا بطل 👋');
 }
 $('#authBtn').onclick=()=>user?scrollToId('me'):openAuth('login');
 
@@ -509,12 +509,12 @@ function openPaywall(msg=''){
   openSheet(`<div class="arena"><div style="font-size:3.5rem">👑</div>
   <h2>افتح كل حاجة يا بطل</h2>${msg?`<p>${esc(msg)}</p>`:''}
   <p class="en" dir="ltr">One plan. All battles unlocked.</p>
-  <div class="explain">✅ كل المعارك والبوس ومستوى الامتحان<br>✅ شرح ومراجعة المنهج كاملة<br>✅ امتحانات سابقة كاملة بحلها<br>
-  ✅ اختبار تحديد مستوى كامل<br>✅ تحديات بلا حد ودفتر أخطاء وتقرير ضعف<br>✅ محتوى جديد كل شهر</div>
+  <div class="explain">✅ كل المعارك والبوس ومستوى الامتحان<br>✅ شرح ومراجعة المنهج كاملة<br>✅ امتحانات سابقة كاملة بنموذج إجابة<br>
+  ✅ اختبار تحديد مستوى كامل<br>✅ تحديات بلا حدود ودفتر أخطاء وتقرير نقاط ضعف<br>✅ محتوى جديد كل شهر</div>
   <h3>100 جنيه / شهر <small>(حوالي 3 جنيه في اليوم)</small></h3>
   <div class="explain"><b>الدفع بفودافون كاش:</b><br>1) حوّل <b>100 جنيه</b> على الرقم
   <b dir="ltr" style="font-size:1.3rem">01013863682</b>
-  <button class="btn ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('01013863682');toast('اتنسخ الرقم 📋')">انسخ الرقم</button><br>
+  <button class="btn ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('01013863682');toast('تم نسخ الرقم 📋')">انسخ الرقم</button><br>
   2) ابعت تأكيد الدفع تحت باسمك ورقمك اللي حولت منه.<br>
   3) هنبعتلك كود تفعيل يفتح الخطة 30 يوم.</div>
   ${user?`<form id="payForm">
@@ -531,7 +531,7 @@ function openPaywall(msg=''){
   if(pf)pf.onsubmit=async e=>{
     e.preventDefault();const f=new FormData(e.target);let shot='';
     const file=f.get('shot');
-    if(file&&file.size){if(file.size>900000)return toast('السكرين شوت كبيرة، ابعتها واتساب أحسن');shot=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(file)})}
+    if(file&&file.size){if(file.size>900000)return toast('لقطة الشاشة كبيرة، ابعتها واتساب أحسن');shot=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(file)})}
     try{await api('submitPayment',{name:f.get('name'),phone:f.get('phone'),screenshotDataUrl:shot});
       toast('وصلنا تأكيد الدفع ✅ هنراجعه ونبعتلك كود التفعيل واتساب');closeSheet()}
     catch(err){toast(err.message)}
@@ -540,7 +540,7 @@ function openPaywall(msg=''){
   if(rf)rf.onsubmit=async e=>{
     e.preventDefault();const f=new FormData(e.target);
     try{const j=await api('redeemCode',{code:f.get('code')});
-      const _renew=Object.keys(qbank().seen).length>0;P.paidUntil=j.premiumUntil||j.paidUntil||0;if(_renew)qbank().cycle++;if(j.user){user=j.user;localStorage.setItem('batal_user',JSON.stringify(user))}save();renderAll();confetti();closeSheet();toast(_renew?'اتجدد اشتراكك يا بطل! وجهزنا لك بنك أسئلة جديد 👑':'مبروك يا بطل! الخطة اتفتحت 30 يوم 👑')}
+      const _renew=Object.keys(qbank().seen).length>0;P.paidUntil=j.premiumUntil||j.paidUntil||0;if(_renew)qbank().cycle++;if(j.user){user=j.user;localStorage.setItem('batal_user',JSON.stringify(user))}save();renderAll();confetti();closeSheet();toast(_renew?'تم تجديد اشتراكك يا بطل! وجهزنا لك بنك أسئلة جديد 👑':'مبروك يا بطل! تم فتح الخطة 30 يوم 👑')}
     catch(err){toast(err.message)}
   };
 }
